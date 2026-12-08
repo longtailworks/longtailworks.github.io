@@ -1,0 +1,3316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CounterPlot</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a303a'/%3E%3Cpath d='M5 10C13 10 19 22 27 22' fill='none' stroke='%23e9eef3' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M5 22C13 22 19 10 27 10' fill='none' stroke='%2300d6d6' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+    :root {
+        --brand: #00d6d6;
+        --brand-600: #00b4b4;
+        --brand-700: #007f80;
+        --brand-50: #e8fbfb;
+        --ink: #1d2430;
+        --ink-2: #4a5565;
+        --ink-3: #7d8796;
+        --bg: #e8ecf0;
+        --panel: #f5f7f9;
+        --line: #d4dae1;
+        --line-2: #e5e9ee;
+        --top-1: #414a5a;
+        --top-2: #2a303a;
+        --danger: #d64545;
+        --warn-bg: #fff5dc;
+        --warn-line: #efc66c;
+        --editor-font: Georgia, 'Times New Roman', serif;
+        --editor-size: 16px;
+        --shadow-1: 0 1px 2px rgba(16,24,40,.08), 0 1px 3px rgba(16,24,40,.06);
+        --shadow-2: 0 4px 12px rgba(16,24,40,.12);
+        --shadow-3: 0 14px 36px rgba(16,24,40,.24);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+        font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif;
+        font-size: 13px;
+        color: var(--ink);
+        background: var(--bg);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    button { font: inherit; color: inherit; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-thumb { background: #c3cad2; border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+    ::-webkit-scrollbar-thumb:hover { background: #a9b2bc; background-clip: padding-box; border: 2px solid transparent; }
+
+    .ico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+    .ico.grip { stroke-width: 3.2; }
+
+    /* ---------- Buttons (soft 3D) ---------- */
+    .btn {
+        display: inline-flex; align-items: center; gap: 7px;
+        padding: 8px 13px;
+        font-size: 12px; font-weight: 600; letter-spacing: .03em; line-height: 1;
+        color: var(--ink);
+        background: linear-gradient(180deg, #ffffff 0%, #e9edf1 100%);
+        border: 1px solid #bfc8d1;
+        border-radius: 8px;
+        box-shadow: inset 0 1px 0 #ffffff, 0 1px 0 rgba(16,24,40,.04), 0 2px 4px rgba(16,24,40,.13);
+        cursor: pointer; user-select: none; white-space: nowrap;
+        transition: background .15s, box-shadow .15s, transform .06s, border-color .15s;
+    }
+    .btn:hover { background: linear-gradient(180deg, #ffffff 0%, #dfe5ea 100%); box-shadow: inset 0 1px 0 #fff, 0 4px 9px rgba(16,24,40,.17); }
+    .btn:active { transform: translateY(1px); background: #e0e5ea; box-shadow: inset 0 2px 4px rgba(16,24,40,.2); }
+    .btn:focus-visible, .icon-btn:focus-visible, .picker:focus-visible { outline: 2px solid var(--brand-600); outline-offset: 2px; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn-sm { padding: 6px 10px; font-size: 11.5px; }
+    .btn-block { width: 100%; justify-content: center; }
+
+    .btn-brand {
+        color: #053a3d;
+        background: linear-gradient(180deg, #48f1f1 0%, #00c2c2 100%);
+        border-color: #00a0a0;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 2px 5px rgba(0,128,128,.35);
+    }
+    .btn-brand:hover { background: linear-gradient(180deg, #62f5f5 0%, #00b6b6 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 4px 10px rgba(0,128,128,.38); }
+    .btn-brand:active { background: #00b3b3; box-shadow: inset 0 2px 5px rgba(0,70,70,.35); }
+
+    .btn-danger {
+        color: #fff;
+        background: linear-gradient(180deg, #ea6464 0%, #c93838 100%);
+        border-color: #a92c2c;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 5px rgba(170,40,40,.35);
+    }
+    .btn-danger:hover { background: linear-gradient(180deg, #f07373 0%, #c23131 100%); }
+    .btn-danger:active { background: #b83030; box-shadow: inset 0 2px 5px rgba(80,0,0,.35); }
+
+    .btn-dark {
+        color: #eef2f6;
+        background: linear-gradient(180deg, #5a6476 0%, #3a4250 100%);
+        border-color: #1f242c;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 4px rgba(0,0,0,.35);
+    }
+    .btn-dark:hover { background: linear-gradient(180deg, #667185 0%, #424b5b 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 4px 9px rgba(0,0,0,.4); }
+    .btn-dark:active { background: #343b48; box-shadow: inset 0 2px 5px rgba(0,0,0,.45); }
+    .btn-dark.has-dot { position: relative; }
+    .btn-dark.has-dot::after {
+        content: ''; position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%;
+        background: #ffb547; box-shadow: 0 0 0 2px var(--top-2);
+    }
+
+    .btn-mode { color: var(--brand); border-color: #127a7d; padding: 8px 11px; font-size: 11.5px; letter-spacing: .05em; gap: 6px; }
+    .btn-mode .ico { width: 15px; height: 15px; }
+    .btn-mode .caret-sm { font-size: 9px; opacity: .8; }
+    .btn-mode.on {
+        color: #053a3d;
+        background: linear-gradient(180deg, #48f1f1 0%, #00bdbd 100%);
+        border-color: #009a9a;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 0 0 3px rgba(0,214,214,.22), 0 2px 6px rgba(0,0,0,.35);
+    }
+    .btn-mode.on .caret-sm { display: none; }
+
+    .icon-btn {
+        width: 26px; height: 26px; display: inline-grid; place-items: center;
+        border-radius: 6px; border: 1px solid transparent; background: transparent;
+        color: var(--ink-2); cursor: pointer; flex: 0 0 auto;
+    }
+    .icon-btn .ico { width: 15px; height: 15px; }
+    .icon-btn:hover { background: linear-gradient(#fff, #f0f3f6); border-color: #c9d1d9; box-shadow: 0 1px 3px rgba(16,24,40,.15); color: var(--ink); }
+    .icon-btn:active { box-shadow: inset 0 1px 3px rgba(16,24,40,.2); }
+    .icon-btn.danger:hover { color: #fff; background: linear-gradient(#ea6464, #c93838); border-color: #a92c2c; }
+    .icon-btn:disabled { opacity: .3; pointer-events: none; }
+
+    /* ---------- Top bar ---------- */
+    .topbar {
+        flex: 0 0 auto; height: 62px;
+        display: flex; align-items: center; gap: 14px; padding: 0 14px;
+        background: linear-gradient(180deg, var(--top-1), var(--top-2));
+        border-bottom: 1px solid #191d24;
+        box-shadow: 0 2px 8px rgba(0,0,0,.28);
+        position: relative; z-index: 20;
+    }
+    .tb-left, .tb-right { display: flex; align-items: center; gap: 7px; flex: 0 0 auto; }
+    .tb-center { flex: 1 1 auto; display: flex; justify-content: center; min-width: 80px; padding-left: 24px; }
+    .brand { display: flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; font-size: 18px; letter-spacing: .01em; margin-right: 6px; white-space: nowrap; }
+    .brand b { color: var(--brand); font-weight: 700; }
+    .brand svg { width: 30px; height: 30px; }
+    .tb-divider { width: 1px; height: 30px; background: rgba(255,255,255,.13); margin: 0 3px; }
+    .project-title {
+        max-width: 100%; display: inline-flex; align-items: center; gap: 8px;
+        background: transparent; border: 1px solid transparent; color: #f3f6f9;
+        font-size: 16px; font-weight: 500; padding: 7px 14px; border-radius: 8px; cursor: pointer; min-width: 0;
+    }
+    .project-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .project-title .ico { opacity: 0; width: 14px; height: 14px; transition: opacity .15s; }
+    .project-title:hover { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.16); }
+    .project-title:hover .ico { opacity: .75; }
+    @media (max-width: 1500px) { .tb-right .btn .lbl { display: none; } .tb-right .btn { padding: 8px 10px; } }
+    @media (max-width: 1100px) { .brand .word { display: none; } }
+
+    /* ---------- Workspace & panels ---------- */
+    .workspace { flex: 1 1 auto; display: flex; min-height: 0; }
+    .panel { width: 290px; flex: 0 0 290px; display: flex; flex-direction: column; background: var(--panel); min-height: 0; }
+    .panel.left { border-right: 1px solid var(--line); box-shadow: 2px 0 8px rgba(16,24,40,.05); z-index: 2; }
+    .panel.right { border-left: 1px solid var(--line); box-shadow: -2px 0 8px rgba(16,24,40,.05); z-index: 2; }
+    .workspace:not(.merging) .panel.left { display: none; }
+    .workspace.shuffling .panel, .workspace.siding .panel { display: none; }
+
+    .panel-head { padding: 12px 12px 10px; border-bottom: 1px solid var(--line-2); }
+    .panel-head.sub { border-top: 1px solid var(--line-2); margin-top: 12px; padding-bottom: 0; border-bottom: 0; }
+    .panel-title { font-size: 11px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--ink-3); }
+
+    .seg { display: flex; background: #e1e6eb; border-radius: 9px; padding: 3px; box-shadow: inset 0 1px 3px rgba(16,24,40,.14); }
+    .seg button { flex: 1; border: 0; background: transparent; padding: 7px 8px; border-radius: 7px; font-weight: 600; font-size: 12px; color: var(--ink-2); cursor: pointer; letter-spacing: .03em; }
+    .seg button:hover { color: var(--ink); }
+    .seg button.on { background: linear-gradient(#ffffff, #f0f3f6); color: var(--ink); box-shadow: 0 1px 3px rgba(16,24,40,.2), inset 0 1px 0 #fff; }
+
+    .picker-wrap { padding: 10px 12px 0; }
+    .picker {
+        width: 100%; display: flex; align-items: center; gap: 9px; padding: 9px 10px;
+        background: linear-gradient(#ffffff, #f2f5f8); border: 1px solid #c6ced7; border-radius: 9px;
+        box-shadow: inset 0 1px 0 #fff, 0 1px 3px rgba(16,24,40,.11);
+        cursor: pointer; text-align: left; font-weight: 600; font-size: 13px;
+    }
+    .picker:hover, .picker.open { border-color: var(--brand-600); }
+    .picker.open { box-shadow: 0 0 0 3px rgba(0,200,200,.18); }
+    .picker-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .picker .muted-label { color: var(--ink-3); font-weight: 500; }
+    .caret { color: var(--ink-3); font-size: 10px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; flex: 0 0 12px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); display: inline-block; }
+
+    .panel-actions { padding: 10px 12px 6px; display: flex; flex-direction: column; gap: 6px; }
+    .btn-slim { padding: 6px 12px; font-size: 11.5px; }
+    .btn-slim .ico { width: 14px; height: 14px; }
+    .list { flex: 1 1 auto; overflow-y: auto; padding: 4px 8px 12px; }
+    .list-empty { padding: 24px 14px; text-align: center; color: var(--ink-3); font-style: italic; line-height: 1.55; }
+    .item {
+        position: relative; display: flex; align-items: center; gap: 8px;
+        padding: 6px 6px 6px 14px; margin: 2px 0; min-height: 36px;
+        border-radius: 8px; cursor: pointer; border: 1px solid transparent;
+        transition: background .12s, border-color .12s;
+    }
+    .item:hover { background: #e7ecf0; }
+    .item.active { background: #ffffff; border-color: var(--brand-600); box-shadow: 0 1px 5px rgba(0,150,150,.2); }
+    .item-bar { position: absolute; left: 4px; top: 7px; bottom: 7px; width: 4px; border-radius: 3px; }
+    .item-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+    .item-actions { display: flex; gap: 1px; opacity: 0; transition: opacity .12s; }
+    .item:hover .item-actions, .item.active .item-actions { opacity: 1; }
+    .item.used .item-name { color: var(--brand-700); font-weight: 600; }
+    .badge { font-size: 11px; font-weight: 700; color: var(--brand-700); background: var(--brand-50); border: 1px solid #9fe7e7; border-radius: 10px; padding: 1px 7px; }
+    .merging .item { cursor: grab; }
+    .item.dragging { opacity: .4; }
+    .item.drop-before::before, .item.drop-after::after { content: ''; position: absolute; left: 6px; right: 6px; height: 3px; background: var(--brand-600); border-radius: 2px; }
+    .item.drop-before::before { top: -3px; }
+    .item.drop-after::after { bottom: -3px; }
+    .panel-foot { padding: 9px 12px; font-size: 11.5px; color: var(--ink-3); border-top: 1px solid var(--line-2); line-height: 1.45; }
+
+    /* ---------- Main area ---------- */
+    .main { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; }
+    #viewHost { flex: 1 1 auto; min-height: 0; display: flex; }
+    .view { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    .view-head { display: flex; align-items: center; gap: 10px; padding: 9px 18px; background: #f8fafb; border-bottom: 1px solid var(--line); min-height: 52px; }
+    .crumb { display: flex; align-items: center; gap: 8px; font-size: 14px; min-width: 0; flex: 1; }
+    .crumb .sep { color: var(--ink-3); }
+    .crumb .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .crumb strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .kind-tag { font-size: 10px; font-weight: 800; letter-spacing: .14em; color: var(--brand-700); background: var(--brand-50); border: 1px solid #a3eaea; border-radius: 4px; padding: 3px 7px; flex: 0 0 auto; }
+    .head-actions { display: flex; gap: 7px; align-items: center; flex: 0 0 auto; }
+    .hint { color: var(--ink-3); font-size: 12px; margin-right: 6px; }
+    .muted { color: var(--ink-3); font-weight: 400; }
+
+    .editor-scroll { flex: 1; min-height: 0; display: flex; padding: 22px 26px 0; }
+    .page {
+        flex: 1; max-width: 860px; margin: 0 auto; display: flex;
+        background: #fff; border-radius: 6px 6px 0 0;
+        box-shadow: 0 1px 3px rgba(16,24,40,.12), 0 10px 28px rgba(16,24,40,.09);
+    }
+    .editor {
+        flex: 1; border: 0; outline: 0; resize: none;
+        padding: 46px 60px 40vh;
+        font-family: var(--editor-font); font-size: var(--editor-size); line-height: 1.65;
+        color: #1a1f27; background: transparent; border-radius: 6px 6px 0 0;
+    }
+    .write-view.is-empty .editor-scroll { display: none; }
+    .write-view:not(.is-empty) .empty-wrap { display: none; }
+    .empty-wrap { flex: 1; display: grid; place-items: center; padding: 24px; overflow: auto; }
+    .empty-card { max-width: 540px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 34px 38px; text-align: center; box-shadow: var(--shadow-2); }
+    .empty-card h2 { font-size: 20px; margin-bottom: 12px; }
+    .empty-card p { color: var(--ink-2); line-height: 1.6; margin-bottom: 10px; font-size: 14px; }
+    .empty-card .btn { margin-top: 12px; padding: 10px 18px; font-size: 13px; }
+
+    /* ---------- Merge ---------- */
+    .merge-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 22px 26px 140px; }
+    .block-list { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .block {
+        position: relative; background: #fff; border-radius: 9px;
+        border: 1px solid var(--line); border-left: 6px solid var(--c, #9aa5b1);
+        box-shadow: var(--shadow-1); transition: box-shadow .15s;
+    }
+    .block:focus-within { box-shadow: 0 0 0 2px rgba(0,200,200,.35), var(--shadow-2); }
+    .block.is-text { background: #fcfcf6; border-left-style: dashed; }
+    .block.dragging { opacity: .4; }
+    .block.drop-before::before { content: ''; position: absolute; left: -6px; right: 0; top: -10px; height: 4px; border-radius: 2px; background: var(--brand-600); box-shadow: 0 0 0 3px rgba(0,200,200,.22); }
+    .block.flash { animation: flash 1.3s ease-out; }
+    @keyframes flash { from { box-shadow: 0 0 0 5px rgba(0,214,214,.55); } to { box-shadow: var(--shadow-1); } }
+    .block-head {
+        display: flex; align-items: center; gap: 6px; padding: 5px 8px 5px 4px;
+        border-bottom: 1px solid var(--line-2); background: linear-gradient(#fbfcfd, #f2f5f7);
+        border-radius: 0 9px 0 0; font-size: 12px;
+    }
+    .block.is-text .block-head { background: linear-gradient(#fdfdf8, #f6f6ec); }
+    .handle { cursor: grab; color: var(--ink-3); padding: 2px 3px; display: inline-grid; place-items: center; border-radius: 5px; }
+    .handle:hover { background: #e6ebef; color: var(--ink); }
+    .handle:active { cursor: grabbing; }
+    .block-num { font-weight: 700; color: var(--ink-3); font-size: 11px; min-width: 18px; text-align: center; }
+    .block-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .block-label .dot { width: 10px; height: 10px; flex-basis: 10px; }
+    .block-text {
+        display: block; width: 100%; border: 0; outline: 0; resize: none; overflow: hidden;
+        padding: 14px 20px 18px; min-height: 56px;
+        font-family: var(--editor-font); font-size: var(--editor-size); line-height: 1.6;
+        color: #1a1f27; background: transparent;
+    }
+    .sync-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; background: var(--warn-bg); border-bottom: 1px solid var(--warn-line); font-size: 12px; color: #6b4e00; }
+    .sync-bar .msg { flex: 1; min-width: 220px; display: flex; align-items: center; gap: 6px; }
+    .block-end {
+        max-width: 860px; margin: 16px auto 0; border: 2px dashed #c3cbd3; border-radius: 12px;
+        padding: 18px; text-align: center; color: var(--ink-3); display: flex; flex-direction: column; align-items: center; gap: 10px;
+        transition: background .12s, border-color .12s;
+    }
+    .block-end.big { padding: 70px 20px; font-size: 15px; }
+    .block-end.drop-here { border-color: var(--brand-600); background: var(--brand-50); color: var(--brand-700); }
+
+    .segmented { display: inline-flex; border: 1px solid #bfc8d1; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(16,24,40,.12); }
+    .segmented button { border: 0; padding: 7px 11px; background: linear-gradient(#fff, #edf0f3); font-weight: 600; font-size: 11.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .segmented button + button { border-left: 1px solid #bfc8d1; }
+    .segmented button:hover { background: linear-gradient(#fff, #e3e8ec); }
+    .segmented button.on { background: linear-gradient(#e2fafa, #c4f1f1); color: var(--brand-700); box-shadow: inset 0 1px 3px rgba(0,100,100,.22); }
+
+    .read-view { max-width: 820px; margin: 0 auto; background: #fff; padding: 52px 66px 70px; border-radius: 6px; box-shadow: 0 1px 3px rgba(16,24,40,.12), 0 10px 28px rgba(16,24,40,.09); }
+    .read-view h1 { font-family: var(--editor-font); font-size: 26px; margin-bottom: 30px; }
+    .read-block { border-left: 4px solid var(--c); padding: 2px 0 2px 18px; margin-bottom: 30px; }
+    .read-block.is-text { border-left-style: dashed; }
+    .read-label { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
+    .read-text { white-space: pre-wrap; font-family: var(--editor-font); font-size: var(--editor-size); line-height: 1.65; word-wrap: break-word; }
+
+    /* ---------- Shuffle ---------- */
+    .shuffle-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 16px; }
+    .card {
+        position: relative; height: 168px; display: flex; flex-direction: column; overflow: hidden;
+        background: #fffef7; border: 1px solid #ddd8c3; border-top: 7px solid var(--c);
+        border-radius: 7px; padding: 10px 12px 10px;
+        box-shadow: 0 2px 4px rgba(16,24,40,.12), 0 8px 18px rgba(16,24,40,.07);
+        cursor: grab; transition: transform .12s, box-shadow .12s;
+    }
+    .card:hover { transform: translateY(-2px) rotate(-.3deg); box-shadow: 0 8px 20px rgba(16,24,40,.2); }
+    .card.is-text { border-top-style: dashed; background: #fbfbf4; }
+    .card.twin { border-top-width: 0; padding-top: 19px; }
+    .card-stripe { position: absolute; left: 0; right: 0; top: 0; height: 9px; }
+    .card.twin .card-num { top: 15px; }
+    .twin-tag { display: inline-flex; align-items: center; gap: 4px; flex: none; font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+    .twin-tag .ico { width: 14px; height: 14px; }
+    .twin-tag .dot { width: 8px; height: 8px; flex-basis: 8px; }
+    .twin-tag.full { margin-left: 10px; padding: 2px 9px 2px 7px; border: 1px solid var(--line); border-radius: 20px; background: #fff; font-weight: 600; }
+    .twin-tag.full .twin-name { font-weight: 500; color: var(--ink-2); }
+    .twin-tag.clickable { cursor: pointer; }
+    .twin-tag.clickable:hover { border-color: var(--brand-600); }
+    .card.dragging { opacity: .35; }
+    .card.drop-target { outline: 3px solid var(--brand-600); outline-offset: 2px; }
+    .card-num { position: absolute; top: 8px; right: 10px; font-size: 11px; font-weight: 700; color: var(--ink-3); }
+    .card-sl { font-size: 10px; text-transform: uppercase; letter-spacing: .09em; color: var(--ink-3); font-weight: 700; margin-bottom: 3px; padding-right: 26px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .card-title { font-family: 'Courier New', Courier, monospace; font-weight: 700; font-size: 13px; margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px solid #ebe5cf; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-text { font-family: 'Courier New', Courier, monospace; font-size: 12px; line-height: 1.35; color: #333; overflow: hidden; flex: 1; white-space: pre-wrap; word-wrap: break-word; }
+
+    /* ---------- Side-by-side ---------- */
+    .sbs-scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 24px 90px; }
+    .sbs-grid { position: relative; display: grid; column-gap: 18px; row-gap: 18px; min-width: min-content; }
+    .lane-head {
+        position: sticky; top: 0; z-index: 3; display: flex; justify-content: center;
+        padding: 14px 4px 8px; background: linear-gradient(var(--bg) 78%, rgba(232,236,240,0)); cursor: grab;
+    }
+    .lane-pill {
+        display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 8px 13px;
+        background: linear-gradient(#ffffff, #f3f6f8); border: 1px solid var(--line); border-top: 4px solid var(--c);
+        border-radius: 9px; box-shadow: 0 1px 2px rgba(16,24,40,.08), 0 3px 8px rgba(16,24,40,.08); font-weight: 700; font-size: 13px;
+    }
+    .lane-pill .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lane-count { font-weight: 500; color: var(--ink-3); font-size: 11px; white-space: nowrap; }
+    .lane-head.dragging { opacity: .4; }
+    .lane-head.drop-before .lane-pill { box-shadow: -5px 0 0 var(--brand-600), var(--shadow-1); }
+    .lane-head.drop-after .lane-pill { box-shadow: 5px 0 0 var(--brand-600), var(--shadow-1); }
+    .sbs-thread { position: relative; z-index: 0; pointer-events: none; }
+    .sbs-thread::before { content: ''; position: absolute; top: -26px; bottom: -40px; left: 50%; width: 2px; margin-left: -1px; background: var(--c); opacity: .4; border-radius: 2px; }
+    .sbs-card {
+        position: relative; z-index: 1; justify-self: center; width: min(100%, 250px);
+        background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 8px;
+        padding: 7px 10px 8px; box-shadow: var(--shadow-1); cursor: grab; transition: box-shadow .12s, transform .12s;
+    }
+    .sbs-card:hover { box-shadow: var(--shadow-2); transform: translateY(-1px); }
+    .sbs-card.joined::after { content: ''; position: absolute; left: 50%; width: 6px; margin-left: -3px; bottom: -19px; height: 18px; background: var(--c); }
+    .sbs-num { position: absolute; top: 6px; right: 8px; font-size: 10.5px; font-weight: 700; color: var(--ink-3); }
+    .sbs-title { font-weight: 700; font-size: 12.5px; padding-right: 24px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sbs-text { font-size: 11.5px; color: var(--ink-2); line-height: 1.35; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .sbs-sync { color: #8a5a00; font-size: 10.5px; margin-top: 4px; font-weight: 600; }
+    .sbs-note { position: relative; z-index: 2; display: flex; align-items: center; gap: 12px; cursor: grab; }
+    .sbs-note::before, .sbs-note::after { content: ''; flex: 1; border-top: 2px dashed #b3bcc6; }
+    .sbs-note span { background: #fcfcf6; border: 1px dashed #b3bcc6; padding: 5px 14px; border-radius: 20px; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
+    .sbs-card.dragging, .sbs-note.dragging { opacity: .35; }
+    /* A twin scene: the band behind its cards ties them together across the lanes. */
+    .sbs-twinband { position: relative; z-index: 0; pointer-events: none; align-self: center; height: 100%; }
+    .sbs-twinband::before { content: ''; position: absolute; left: 12%; right: 12%; top: 50%; height: 8px; margin-top: -4px; border-radius: 4px; background: var(--bg); opacity: .8; }
+    .sbs-card.twin { box-shadow: 0 0 0 2px rgba(255,255,255,.9), var(--shadow-1); }
+    .sbs-twin { display: flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 2px; padding-right: 22px; }
+    .sbs-twin .ico { width: 13px; height: 13px; }
+    .sbs-twin .dot { width: 8px; height: 8px; flex-basis: 8px; }
+    .sbs-card.flash { animation: flash 1.3s ease-out; }
+    .sbs-indicator { position: absolute; left: 0; right: 0; height: 4px; margin-top: -2px; background: var(--brand-600); border-radius: 2px; box-shadow: 0 0 0 3px rgba(0,200,200,.22); z-index: 5; display: none; pointer-events: none; }
+    @media (max-width: 1300px) { .sbs-hint { display: none; } }
+
+    /* ---------- Status bar ---------- */
+    .statusbar { flex: 0 0 auto; height: 30px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px; font-size: 12px; color: var(--ink-2); background: #f3f5f7; border-top: 1px solid var(--line); }
+    #statusLeft { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .save-state { padding: 3px 9px; border-radius: 6px; white-space: nowrap; }
+    .save-state.warn { color: #865700; background: #fff1cf; cursor: pointer; }
+    .save-state.warn:hover { background: #ffe7ad; }
+    .save-state.ok { color: #2c7a4d; }
+
+    /* ---------- Menus ---------- */
+    .menu { position: fixed; z-index: 1000; background: #fff; border: 1px solid #cdd4dc; border-radius: 11px; box-shadow: var(--shadow-3); padding: 6px; max-height: 64vh; overflow-y: auto; animation: pop .12s ease-out; }
+    .menu-item { display: flex; align-items: center; gap: 9px; padding: 7px 8px 7px 10px; min-height: 36px; border-radius: 7px; cursor: pointer; font-size: 13px; }
+    .menu-item:hover, .menu-item:focus { background: #edf2f5; outline: none; }
+    .menu-item.active { background: var(--brand-50); font-weight: 600; }
+    .menu-item.new { color: #1b8448; font-weight: 700; }
+    .menu-item.disabled { color: var(--ink-3); cursor: default; font-style: italic; }
+    .menu-item.disabled:hover { background: transparent; }
+    .menu-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .menu-meta { font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+    .menu-acts { display: flex; gap: 1px; opacity: .25; transition: opacity .12s; }
+    .menu-item:hover .menu-acts { opacity: 1; }
+    .menu-sep { height: 1px; background: var(--line-2); margin: 5px 4px; }
+    .menu-heading { padding: 7px 10px 4px; font-size: 10px; font-weight: 800; letter-spacing: .13em; color: var(--ink-3); text-transform: uppercase; }
+    .check { width: 14px; color: var(--brand-700); font-weight: 800; }
+
+    /* ---------- Dialogs ---------- */
+    .overlay { position: fixed; inset: 0; background: rgba(20,26,34,.5); backdrop-filter: blur(2px); display: grid; place-items: center; z-index: 2000; padding: 20px; animation: fade .12s; }
+    .dialog { background: #fff; border-radius: 15px; box-shadow: var(--shadow-3); width: min(480px, 100%); padding: 26px 28px 22px; animation: pop .15s ease-out; max-height: 92vh; display: flex; flex-direction: column; }
+    .dialog.wide { width: min(620px, 100%); }
+    .dialog.xl { width: min(1000px, 100%); height: 88vh; }
+    .dialog h2 { font-size: 18px; margin-bottom: 8px; }
+    .dialog .msg { color: var(--ink-2); line-height: 1.55; white-space: pre-line; margin-bottom: 14px; font-size: 13.5px; }
+    .dialog-body { overflow: auto; min-height: 0; }
+    .dialog.xl .dialog-body { flex: 1; display: flex; }
+    .dialog-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; flex: 0 0 auto; }
+    .field-label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+    .text-input { width: 100%; padding: 10px 12px; border: 1px solid #bfc8d1; border-radius: 8px; font-size: 15px; font-family: inherit; box-shadow: inset 0 1px 2px rgba(16,24,40,.08); outline: none; }
+    .text-input:focus { border-color: var(--brand-600); box-shadow: 0 0 0 3px rgba(0,200,200,.2); }
+    .palette { display: flex; flex-wrap: wrap; gap: 9px; }
+    .swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.2), 0 1px 3px rgba(0,0,0,.25); cursor: pointer; }
+    .swatch:hover { transform: scale(1.08); }
+    .swatch.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+    .big-editor { flex: 1; width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 22px 26px; font-family: var(--editor-font); font-size: var(--editor-size); line-height: 1.6; resize: none; outline: none; }
+    .big-editor:focus { border-color: var(--brand-600); box-shadow: 0 0 0 3px rgba(0,200,200,.15); }
+    .ex-section { margin-bottom: 16px; }
+    .ex-section h3 { font-size: 10.5px; letter-spacing: .13em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+    .ex-item { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 7px; cursor: pointer; }
+    .ex-item:hover { background: #f0f3f6; }
+    .ex-item .grow { flex: 1; }
+    .ex-item input { width: 16px; height: 16px; accent-color: var(--brand-700); }
+    .ex-section .ex-all-row { font-weight: 600; border-bottom: 1px solid var(--line-2); margin-bottom: 2px; }
+    .ex-options { border-top: 1px solid var(--line-2); padding-top: 12px; }
+    .ex-format { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+    .ex-format .field-label { margin: 0 6px 0 8px; }
+    .help h3 { font-size: 13px; margin: 14px 0 4px; color: var(--ink); }
+    .help h3:first-child { margin-top: 0; }
+    .help p, .help li { color: var(--ink-2); line-height: 1.55; font-size: 13px; }
+    .help ul { padding-left: 18px; }
+    .help kbd { font-family: inherit; font-size: 11px; background: #f1f3f5; border: 1px solid #c9d0d7; border-bottom-width: 2px; border-radius: 4px; padding: 1px 5px; }
+
+    /* ---------- Toasts & preview ---------- */
+    #toastRoot { position: fixed; bottom: 44px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 3000; align-items: center; pointer-events: none; }
+    .toast { pointer-events: auto; display: flex; align-items: center; gap: 12px; background: #2b313b; color: #f2f5f8; padding: 9px 10px 9px 16px; border-radius: 11px; box-shadow: var(--shadow-3); font-size: 13px; max-width: 640px; animation: pop .15s ease-out; line-height: 1.4; }
+    .toast.warn { background: #6d4600; }
+    .toast-x { background: none; border: 0; color: inherit; opacity: .6; cursor: pointer; font-size: 18px; line-height: 1; padding: 0 4px; }
+    .toast-x:hover { opacity: 1; }
+    .hover-preview { position: fixed; z-index: 1500; width: 380px; max-height: 62vh; overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 11px; box-shadow: var(--shadow-3); padding: 14px 16px; display: none; pointer-events: none; }
+    .hover-preview.show { display: block; animation: fade .12s; }
+    .pv-title { font-weight: 700; margin-bottom: 8px; display: flex; gap: 7px; align-items: center; }
+    .pv-meta { font-size: 11.5px; color: var(--ink-3); line-height: 1.45; margin-bottom: 8px; padding-bottom: 7px; border-bottom: 1px solid var(--line-2); }
+    .pv-text { white-space: pre-wrap; font-family: Georgia, serif; font-size: 13.5px; line-height: 1.55; color: #333; word-wrap: break-word; }
+
+    @keyframes pop { from { opacity: 0; transform: translateY(4px) scale(.98); } to { opacity: 1; transform: none; } }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+    /* ---------- Print (merge read-through) ---------- */
+    @media print {
+        body { background: #fff; height: auto; overflow: visible; display: block; }
+        .topbar, .panel, .view-head, .statusbar, #toastRoot, #modalRoot, #menuRoot, .hover-preview { display: none !important; }
+        .workspace, .main, #viewHost, .view, .merge-scroll { display: block !important; overflow: visible !important; height: auto !important; padding: 0 !important; }
+        .read-view { box-shadow: none; padding: 0; max-width: none; }
+        .read-block { break-inside: avoid-page; }
+        .block-text, .editor { height: auto !important; overflow: visible !important; }
+    }
+</style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="tb-left">
+            <div class="brand" title="CounterPlot">
+                <!-- Two plotlines crossing: one story set against another. -->
+                <svg viewBox="0 0 32 32" aria-hidden="true">
+                    <path d="M4 9.5C13 9.5 19 22.5 28 22.5" fill="none" stroke="#e9eef3" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M4 22.5C13 22.5 19 9.5 28 9.5" fill="none" stroke="#00d6d6" stroke-width="2.6" stroke-linecap="round"/>
+                    <circle cx="4" cy="9.5" r="2.4" fill="#e9eef3"/>
+                    <circle cx="4" cy="22.5" r="2.4" fill="#00d6d6"/>
+                </svg>
+                <span class="word">Counter<b>Plot</b></span>
+            </div>
+            <button class="btn btn-dark btn-mode" id="btnMerge" type="button" title="Weave scenes from your storylines into one narrative"><span data-icon="merge"></span><span id="mergeLbl">MERGE STORYLINES</span></button>
+            <button class="btn btn-dark btn-mode" id="btnShuffle" type="button" title="Index-card view: reorder a storyline's scenes or a merge's blocks"><span data-icon="shuffle"></span><span id="shuffleLbl">SHUFFLE SCENES</span><span class="caret-sm">▼</span></button>
+            <button class="btn btn-dark btn-mode" id="btnSide" type="button" title="See a merge as side-by-side storyline lanes"><span data-icon="columns"></span><span id="sideLbl">SIDE-BY-SIDE</span><span class="caret-sm">▼</span></button>
+        </div>
+        <div class="tb-center">
+            <button class="project-title" id="projectTitle" type="button" title="Click to rename the project"><span id="projectTitleText">Untitled Project</span><span data-icon="edit"></span></button>
+        </div>
+        <div class="tb-right">
+            <button class="btn btn-dark" id="btnNew" type="button" title="Start a new project"><span data-icon="file"></span><span class="lbl">New</span></button>
+            <button class="btn btn-dark" id="btnOpen" type="button" title="Open a saved project (Ctrl+O)"><span data-icon="folder"></span><span class="lbl">Open</span></button>
+            <button class="btn btn-dark" id="btnSave" type="button" title="Save the project to a file (Ctrl+S)"><span data-icon="save"></span><span class="lbl">Save</span></button>
+            <button class="btn btn-dark" id="btnSaveAs" type="button" title="Save the project under a new name (Ctrl+Shift+S)"><span data-icon="saveas"></span><span class="lbl">Save As</span></button>
+            <button class="btn btn-dark" id="btnExport" type="button" title="Export merges, storylines or characters as text or Word"><span data-icon="export"></span><span class="lbl">Export</span></button>
+            <div class="tb-divider"></div>
+            <button class="btn btn-dark" id="btnFont" type="button" title="Editor font and text size"><span data-icon="type"></span></button>
+            <button class="btn btn-dark" id="btnHelp" type="button" title="How CounterPlot works"><span data-icon="help"></span></button>
+        </div>
+    </header>
+
+    <div class="workspace" id="workspace">
+        <aside class="panel left" id="leftPanel" aria-label="Merge panel"></aside>
+        <main class="main">
+            <div id="viewHost"></div>
+            <footer class="statusbar">
+                <span id="statusLeft"></span>
+                <span id="statusRight" class="save-state ok"></span>
+            </footer>
+        </main>
+        <aside class="panel right" id="rightPanel" aria-label="Storylines and characters"></aside>
+    </div>
+
+    <div id="menuRoot"></div>
+    <div id="modalRoot"></div>
+    <div id="toastRoot" aria-live="polite"></div>
+    <div id="hoverPreview" class="hover-preview"></div>
+
+<script>
+'use strict';
+
+/* =====================================================================
+   Constants & small helpers
+   ===================================================================== */
+const STORAGE_KEY = 'counterPlot';
+const DIRTY_KEY = 'counterPlot_unsaved';
+const LEGACY_SIG_KEY = 'counterPlot_v2Signature';
+const PREFS_KEY = 'counterPlotPrefs';
+const FILE_EXT = '.cplot';
+const FORMAT = 'CounterPlot';
+
+// Read-only links to the past: older StoryStormer data is converted to CounterPlot when found.
+const OLD_FORMAT = 'StoryStormer';                    // file-format marker used by StoryStormer V3–V6
+const OLD_STORAGE_KEY = 'storyStormerV3';             // StoryStormer V3–V6 autosave (also CounterPlot V6)
+const OLD_DIRTY_KEY = 'storyStormerV3_unsaved';
+const OLD_SIG_KEY = 'storyStormerV3_v2Signature';
+const OLD_PREFS_KEY = 'storyStormerPrefs';
+const LEGACY_KEY = 'storyStormerAutoSave';            // StoryStormer V2 autosave
+
+const DND_TYPE = 'application/x-counterplot';  // custom type, so text boxes never swallow our drags
+const SAVE_TYPE = { description: 'CounterPlot project', accept: { 'application/json': [FILE_EXT] } };
+const OPEN_TYPE = { description: 'CounterPlot project (or older StoryStormer .storm)', accept: { 'application/json': [FILE_EXT, '.storm'] } };
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+const PALETTE = ['#e4572e', '#2e86ab', '#3f9e5a', '#9b5de5', '#f2a541', '#d1495b', '#00a6a6', '#5c7aea', '#b5651d', '#c2549d', '#6b8f2a', '#7a8796'];
+const FONTS = [
+    { label: 'Georgia', value: "Georgia, 'Times New Roman', serif" },
+    { label: 'Times New Roman', value: "'Times New Roman', Times, serif" },
+    { label: 'Courier New', value: "'Courier New', Courier, monospace" },
+    { label: 'Arial', value: 'Arial, Helvetica, sans-serif' },
+    { label: 'Calibri', value: 'Calibri, Carlito, sans-serif' }
+];
+const SIZES = [12, 14, 16, 18, 20, 22];
+const HEADER_RE = /^(STORYLINE|SCENE|CHARACTERS|LOCATION):/;
+
+const ICONS = {
+    merge: 'M4 6c7 0 9 6 16 6 M4 18c7 0 9-6 16-6',
+    shuffle: 'M3 7h4l10 10h4 M3 17h4l3-3 M14 10l3-3h4 M18 4l3 3-3 3 M18 14l3 3-3 3',
+    file: 'M14 3H6v18h12V7z M14 3v4h4 M12 11v6 M9 14h6',
+    folder: 'M3 6h6l2 2h10v11H3z',
+    save: 'M5 3h11l3 3v15H5z M8 3v5h7V3 M8 21v-7h8v7',
+    saveas: 'M11 21H5V3h11l3 3v4 M8 3v5h7V3 M14 21l.8-3.2 5.2-5.2 2.4 2.4-5.2 5.2z',
+    export: 'M12 15V3 M7 8l5-5 5 5 M5 14v7h14v-7',
+    type: 'M4 7V5h10v2 M9 5v14 M7 19h4 M14 13v-1h6v1 M17 12v7 M15.5 19h3',
+    help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7v.5 M12 17h.01',
+    edit: 'M4 20h4L19 9l-4-4L4 16z M14 6l4 4',
+    copy: 'M9 9h11v11H9z M5 15H4V4h11v1',
+    x: 'M6 6l12 12 M18 6L6 18',
+    up: 'M12 19V5 M6 11l6-6 6 6',
+    down: 'M12 5v14 M6 13l6 6 6-6',
+    open: 'M14 4h6v6 M20 4l-9 9 M18 14v6H4V6h6',
+    plus: 'M12 5v14 M5 12h14',
+    grip: 'M9 6h.01 M15 6h.01 M9 12h.01 M15 12h.01 M9 18h.01 M15 18h.01',
+    sync: 'M20 11a8 8 0 0 0-14.9-3 M4 4v4h4 M4 13a8 8 0 0 0 14.9 3 M20 20v-4h-4',
+    print: 'M7 9V3h10v6 M7 17H4v-7h16v7h-3 M7 14h10v7H7z',
+    read: 'M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3z M21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z',
+    blocks: 'M4 4h16v6H4z M4 14h16v6H4z',
+    columns: 'M4 4h4v16H4z M10 4h4v16h-4z M16 4h4v16h-4z',
+    split: 'M4 5h16 M4 9h16 M3 12h3 M9 12h2 M14 12h2 M19 12h2 M4 15h16 M4 19h10',
+    note: 'M5 4h14v16H5z M8 9h8 M8 13h8 M8 17h5',
+    twin: 'M9 12h6 M10 7H8a5 5 0 0 0 0 10h2 M14 7h2a5 5 0 0 1 0 10h-2'
+};
+
+/* What to call a scene shared by n storylines. */
+const twinWord = (n) => (n === 2 ? 'Twin' : n === 3 ? 'Triplet' : `Shared ×${n}`);
+/* A hard-edged stripe with one band per colour (for twin scene cards). */
+const stripes = (colors) => colors.length === 1 ? colors[0]
+    : `linear-gradient(to right, ${colors.map((c, i) => `${c} ${(i * 100 / colors.length).toFixed(2)}% ${((i + 1) * 100 / colors.length).toFixed(2)}%`).join(', ')})`;
+
+function icon(name, extra) {
+    const s = document.createElementNS(SVGNS, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24');
+    s.setAttribute('class', 'ico' + (name === 'grip' ? ' grip' : '') + (extra ? ' ' + extra : ''));
+    s.setAttribute('aria-hidden', 'true');
+    const p = document.createElementNS(SVGNS, 'path');
+    p.setAttribute('d', ICONS[name]);
+    s.append(p);
+    return s;
+}
+
+/* Build DOM safely: text is always set via textContent, never parsed as HTML. */
+function h(tag, props, ...kids) {
+    const n = document.createElement(tag);
+    if (props) {
+        for (const k of Object.keys(props)) {
+            const v = props[k];
+            if (v === null || v === undefined || v === false) continue;
+            if (k === 'class') n.className = v;
+            else if (k === 'text') n.textContent = v;
+            else if (k === 'style') {
+                for (const s of Object.keys(v)) {
+                    if (s.startsWith('--')) n.style.setProperty(s, v[s]);
+                    else n.style[s] = v[s];
+                }
+            }
+            else if (k.startsWith('on') && typeof v === 'function') n.addEventListener(k.slice(2), v);
+            else if (k === 'value' || k === 'checked' || k === 'draggable' || k === 'disabled' || k === 'spellcheck') n[k] = v;
+            else n.setAttribute(k, v === true ? '' : String(v));
+        }
+    }
+    for (const c of kids.flat(Infinity)) {
+        if (c === null || c === undefined || c === false) continue;
+        n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    }
+    return n;
+}
+
+function iconBtn(name, title, fn, opts = {}) {
+    return h('button', {
+        type: 'button', class: 'icon-btn' + (opts.danger ? ' danger' : ''), title, 'aria-label': title, disabled: !!opts.disabled,
+        onclick: (e) => { e.stopPropagation(); fn(e); },
+        ondblclick: (e) => e.stopPropagation()
+    }, icon(name));
+}
+
+const uid = (p) => p + '_' + ((window.crypto && crypto.randomUUID)
+    ? crypto.randomUUID().replace(/-/g, '').slice(0, 16)
+    : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+const str = (v) => (typeof v === 'string' ? v : '');
+const arr = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
+const isColor = (c) => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
+const wordCount = (t) => (t.match(/\S+/g) || []).length;
+const fmtNum = (n) => n.toLocaleString();
+const plural = (n, w) => `${fmtNum(n)} ${w}${n === 1 ? '' : 's'}`;
+const safe = (fn, fallback = null) => { try { return fn(); } catch (e) { return fallback; } };
+const firstLine = (t) => (t.split('\n').find((l) => l.trim()) || '').trim().slice(0, 80);
+const cleanFileName = (s) => str(s).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 100);
+
+function hashText(s) {
+    let h1 = 5381;
+    for (let i = 0; i < s.length; i++) h1 = ((h1 << 5) + h1 + s.charCodeAt(i)) | 0;
+    return s.length + ':' + (h1 >>> 0).toString(36);
+}
+
+function uniqueName(list, base) {
+    let n = list.length + 1;
+    while (list.some((x) => x.name === `${base} ${n}`)) n++;
+    return `${base} ${n}`;
+}
+
+/* Put an item back where it was (or at the end if the list has shrunk). */
+function reinsert(list, index, item) {
+    if (list.includes(item)) return;
+    list.splice(Math.min(Math.max(index, 0), list.length), 0, item);
+}
+
+/* Move arr[from] so that it sits before the item currently at index `to`. Returns true if anything moved. */
+function moveItem(list, from, to) {
+    if (from < 0 || from >= list.length || to < 0 || to > list.length) return false;
+    if (to === from || to === from + 1) return false;
+    const [x] = list.splice(from, 1);
+    if (to > from) to--;
+    list.splice(to, 0, x);
+    return true;
+}
+
+/* ---------- Scene / character templates ---------- */
+const sceneTemplate = (sl, sc) => `STORYLINE: ${sl}\nSCENE: ${sc}\nCHARACTERS: \nLOCATION: \n\n`;
+const characterTemplate = (n) => `CHARACTER: ${n}\nIf human:\nAGE: \nGENDER/SEXUAL IDENTITY: \nNATIONALITY: \n\nIf not human, describe: \n\n`;
+
+/* Keep the STORYLINE:/SCENE: header lines in step with names. null = leave that line alone. */
+function retitleScene(content, slName, scName) {
+    const lines = content.split('\n');
+    if (!lines[0].startsWith('STORYLINE:')) return content;
+    if (slName != null) lines[0] = `STORYLINE: ${slName}`;
+    if (scName != null && lines.length > 1 && lines[1].startsWith('SCENE:')) lines[1] = `SCENE: ${scName}`;
+    return lines.join('\n');
+}
+function retitleCharacter(content, name) {
+    const lines = content.split('\n');
+    if (!lines[0].startsWith('CHARACTER:')) return content;
+    lines[0] = `CHARACTER: ${name}`;
+    return lines.join('\n');
+}
+function stripHeader(t) {
+    const lines = t.split('\n');
+    let i = 0;
+    while (i < lines.length && i < 4 && HEADER_RE.test(lines[i].trim())) i++;
+    if (i === 0) return t;
+    while (i < lines.length && !lines[i].trim()) i++;
+    return lines.slice(i).join('\n');
+}
+
+/* =====================================================================
+   Project data: shape, validation, and migration from V2
+   ===================================================================== */
+function emptyProject() {
+    return {
+        format: FORMAT, version: 3, title: '',
+        storylines: [],   // { id, name, color, currentSceneId, scenes: [{ id, name, content }] }
+        characters: [],   // { id, name, content }
+        merges: [],       // { id, name, laneOrder, blocks: [{ id, type:'scene'|'text', sourceStorylineId, sourceSceneId, label, content, detached }] }
+                          // A scene block shows and edits its scene directly; `content` is only a backup copy.
+        ui: { panel: 'storyline', storylineId: null, leftStorylineId: null, characterId: null, mergeId: null }
+    };
+}
+
+/* A project file from this app, or from StoryStormer V3–V6 (same layout, older name). */
+const isKnownFormat = (d) => d.format === FORMAT || d.format === OLD_FORMAT;
+
+/* A StoryStormer V2 project, which used a completely different layout. */
+function isLegacy(d) {
+    return !!d && typeof d === 'object' && !isKnownFormat(d) &&
+        ('fileTrees' in d || 'mergeFiles' in d || 'characterTree' in d);
+}
+
+/* Validate anything we load (autosave or file) into a clean, predictable project. */
+function normalizeProject(d) {
+    if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('Not a CounterPlot project');
+    if (isLegacy(d)) d = migrateLegacy(d);
+    else if (!isKnownFormat(d)) throw new Error('Not a CounterPlot project');
+
+    const seen = new Set();
+    const id = (v, p) => {
+        let s = typeof v === 'string' && v ? v : uid(p);
+        while (seen.has(s)) s = uid(p);
+        seen.add(s);
+        return s;
+    };
+    const p = emptyProject();
+    p.title = str(d.title).slice(0, 200);
+    // A twin scene (one scene serving several storylines) is saved as a copy in each of its storylines,
+    // all with the same id. Here those copies become one shared scene again, so an edit shows up in
+    // every storyline. (An older version opening the file simply sees separate, unlinked copies.)
+    const sceneById = new Map();
+    p.storylines = arr(d.storylines).map((s, i) => {
+        const sl = {
+            id: id(s.id, 'sl'),
+            name: str(s.name) || `Storyline ${i + 1}`,
+            color: isColor(s.color) ? s.color : PALETTE[i % PALETTE.length],
+            currentSceneId: str(s.currentSceneId) || null,
+            scenes: []
+        };
+        arr(s.scenes).forEach((c, j) => {
+            const twin = typeof c.id === 'string' ? sceneById.get(c.id) : null;
+            if (twin) { if (!sl.scenes.includes(twin)) sl.scenes.push(twin); return; }
+            const sc = { id: id(c.id, 'sc'), name: str(c.name) || `Scene ${j + 1}`, content: str(c.content) };
+            sceneById.set(sc.id, sc);
+            sl.scenes.push(sc);
+        });
+        return sl;
+    });
+    p.characters = arr(d.characters).map((c, i) => ({ id: id(c.id, 'ch'), name: str(c.name) || `Character ${i + 1}`, content: str(c.content) }));
+    p.merges = arr(d.merges).map((m, i) => ({
+        id: id(m.id, 'mg'),
+        name: str(m.name) || `Merge ${i + 1}`,
+        laneOrder: Array.isArray(m.laneOrder) ? m.laneOrder.filter((k) => typeof k === 'string') : [],
+        blocks: arr(m.blocks).map((b) => {
+            const type = b.type === 'text' ? 'text' : 'scene';
+            const content = str(b.content);
+            const label = (type === 'scene' && b.label && typeof b.label === 'object')
+                ? { storyline: str(b.label.storyline), scene: str(b.label.scene), color: isColor(b.label.color) ? b.label.color : null }
+                : null;
+            return {
+                id: id(b.id, 'blk'), type,
+                sourceStorylineId: type === 'scene' ? (str(b.sourceStorylineId) || null) : null,
+                sourceSceneId: type === 'scene' ? (str(b.sourceSceneId) || null) : null,
+                label, content,
+                detached: type === 'scene' && typeof b.detached === 'boolean' ? b.detached : null
+            };
+        })
+    }));
+    // Scene blocks are live links to their scene. A block from an older file whose text differs
+    // from its original is marked "detached", so the writer chooses which version to keep —
+    // nothing is ever silently overwritten.
+    const sceneText = new Map();
+    p.storylines.forEach((s) => s.scenes.forEach((c) => sceneText.set(c.id, c.content)));
+    const trimEnd = (t) => t.replace(/\s+$/, '');
+    p.merges.forEach((m) => m.blocks.forEach((b) => {
+        if (b.type !== 'scene') { b.detached = false; return; }
+        if (b.detached === null) {
+            const src = sceneText.get(b.sourceSceneId);
+            b.detached = src !== undefined && trimEnd(src) !== trimEnd(b.content);
+        }
+    }));
+    const ui = d.ui && typeof d.ui === 'object' ? d.ui : {};
+    p.ui = {
+        panel: ui.panel === 'character' ? 'character' : 'storyline',
+        storylineId: str(ui.storylineId) || null,
+        leftStorylineId: str(ui.leftStorylineId) || null,
+        characterId: str(ui.characterId) || null,
+        mergeId: str(ui.mergeId) || null
+    };
+    return p;
+}
+
+/* StoryStormer V2 stored merges as one block of text. Split it back into scenes
+   using the STORYLINE:/SCENE: header lines, and link each piece to its original scene. */
+function migrateLegacy(d) {
+    const storylines = arr(d.fileTrees).map((t, i) => ({
+        id: str(t.id), name: str(t.name) || `Storyline ${i + 1}`, color: PALETTE[i % PALETTE.length],
+        currentSceneId: str(t.currentFileId) || null,
+        scenes: arr(t.files).map((f, j) => ({ id: str(f.id), name: str(f.name) || `Scene ${j + 1}`, content: str(f.content) }))
+    }));
+    const seen = new Set();
+    storylines.forEach((s) => {
+        if (!s.id || seen.has(s.id)) s.id = uid('sl');
+        seen.add(s.id);
+        s.scenes.forEach((c) => { if (!c.id || seen.has(c.id)) c.id = uid('sc'); seen.add(c.id); });
+    });
+    const ct = d.characterTree && typeof d.characterTree === 'object' ? d.characterTree : {};
+    const characters = arr(ct.files).map((f, i) => ({ id: str(f.id), name: str(f.name) || `Character ${i + 1}`, content: str(f.content) }));
+    const merges = arr(d.mergeFiles).map((m, i) => ({
+        id: str(m.id), name: str(m.name) || `Merge ${i + 1}`, blocks: splitLegacyMerge(str(m.content), storylines)
+    }));
+    return {
+        format: FORMAT, version: 3, title: str(d.projectTitle),
+        storylines, characters, merges,
+        ui: {
+            panel: d.currentMode === 'character' ? 'character' : 'storyline',
+            storylineId: str(d.currentTreeId), leftStorylineId: str(d.leftCurrentTreeId),
+            characterId: str(ct.currentFileId), mergeId: str(d.currentMergeId)
+        }
+    };
+}
+
+function splitLegacyMerge(content, storylines) {
+    if (!content.trim()) return [];
+    const blocks = [];
+    for (const raw of content.split(/(?=^STORYLINE:)/m)) {
+        const part = raw.replace(/^(\s*\n)+/, '').replace(/\s+$/, '');
+        if (!part.trim()) continue;
+        const m = part.match(/^STORYLINE:[ \t]*(.*)\r?\n[ \t]*SCENE:[ \t]*(.*)/);
+        if (m) {
+            const slName = m[1].trim(), scName = m[2].trim();
+            const trimmed = (t) => t.replace(/\s+$/, '');
+            let sl = storylines.find((s) => s.name.trim() === slName);
+            let sc = sl ? sl.scenes.find((x) => x.name.trim() === scName && part.startsWith(trimmed(x.content))) : null;
+            if (sl && !sc) sc = sl.scenes.find((x) => x.name.trim() === scName) || null;
+            if (!sc) {
+                // The scene may have been renamed since it was merged: match on its text instead.
+                const body = stripHeader(part).trim().slice(0, 200);
+                for (const s of storylines) {
+                    const hit = body && s.scenes.find((x) => stripHeader(x.content).trim().startsWith(body));
+                    if (hit) { sl = s; sc = hit; break; }
+                }
+            }
+            // Text the writer typed after a dropped scene becomes its own note block,
+            // so "use updated version" can never overwrite it.
+            let sceneText = part, extra = '';
+            const src = sc ? trimmed(sc.content) : '';
+            if (src && part.startsWith(src)) {
+                sceneText = sc.content;
+                extra = part.slice(src.length).replace(/^\s+/, '');
+            }
+            blocks.push({
+                id: uid('blk'), type: 'scene',
+                sourceStorylineId: sl ? sl.id : null, sourceSceneId: sc ? sc.id : null,
+                label: { storyline: slName, scene: scName, color: sl ? sl.color : null },
+                content: sceneText
+            });
+            if (extra) blocks.push({ id: uid('blk'), type: 'text', sourceStorylineId: null, sourceSceneId: null, label: null, content: extra });
+        } else {
+            blocks.push({ id: uid('blk'), type: 'text', sourceStorylineId: null, sourceSceneId: null, label: null, content: part });
+        }
+    }
+    return blocks;
+}
+
+function loadPrefs() {
+    const d = { font: FONTS[0].value, size: 16 };
+    const p = safe(() => JSON.parse(localStorage.getItem(PREFS_KEY) || localStorage.getItem(OLD_PREFS_KEY) || '{}'), {}) || {};
+    if (FONTS.some((f) => f.value === p.font)) d.font = p.font;
+    if (SIZES.includes(p.size)) d.size = p.size;
+    return d;
+}
+
+/* ---------- Word (.docx) export ----------
+   A .docx file is a zip bundle of a few XML files. We build it directly, so no library is needed,
+   and Word opens it as a normal modern document. */
+const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+        t[n] = c >>> 0;
+    }
+    return t;
+})();
+function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+/* A zip file with uncompressed ("stored") entries. files: [{ name, text }] */
+function makeZip(files, type) {
+    const enc = new TextEncoder();
+    const now = new Date();
+    const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    const parts = [], central = [];
+    let offset = 0;
+    for (const f of files) {
+        const name = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data);
+        const local = new DataView(new ArrayBuffer(30));
+        local.setUint32(0, 0x04034b50, true);           // local file header
+        local.setUint16(4, 20, true);                   // version needed
+        local.setUint16(6, 0x0800, true);               // names are UTF-8
+        local.setUint16(8, 0, true);                    // stored, no compression
+        local.setUint16(10, dosTime, true);
+        local.setUint16(12, dosDate, true);
+        local.setUint32(14, crc, true);
+        local.setUint32(18, data.length, true);
+        local.setUint32(22, data.length, true);
+        local.setUint16(26, name.length, true);
+        parts.push(local, name, data);
+
+        const cen = new DataView(new ArrayBuffer(46));
+        cen.setUint32(0, 0x02014b50, true);             // central directory entry
+        cen.setUint16(4, 20, true);
+        cen.setUint16(6, 20, true);
+        cen.setUint16(8, 0x0800, true);
+        cen.setUint16(10, 0, true);
+        cen.setUint16(12, dosTime, true);
+        cen.setUint16(14, dosDate, true);
+        cen.setUint32(16, crc, true);
+        cen.setUint32(20, data.length, true);
+        cen.setUint32(24, data.length, true);
+        cen.setUint16(28, name.length, true);
+        cen.setUint32(42, offset, true);
+        central.push(cen, name);
+        offset += 30 + name.length + data.length;
+    }
+    const cdSize = central.reduce((n, c) => n + c.byteLength, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true);                 // end of central directory
+    end.setUint16(8, files.length, true);
+    end.setUint16(10, files.length, true);
+    end.setUint32(12, cdSize, true);
+    end.setUint32(16, offset, true);
+    return new Blob([...parts, ...central, end], { type });
+}
+
+/* Build a Word document: optional project title, then each section (merge, storyline, characters)
+   as a heading starting on a new page, with its scenes as paragraphs. */
+function buildDocx({ title, sections, font }) {
+    const xml = (s) => s
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '')
+        .replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const runs = (text) => text.split('\t')
+        .map((piece, i) => (i ? '<w:tab/>' : '') + (piece ? `<w:t xml:space="preserve">${xml(piece)}</w:t>` : ''))
+        .join('');
+    const para = (text, { style, pageBreak, after } = {}) => {
+        const pPr = (style ? `<w:pStyle w:val="${style}"/>` : '') + (pageBreak ? '<w:pageBreakBefore/>' : '')
+            + (after ? `<w:spacing w:after="${after}"/>` : '');
+        return `<w:p>${pPr ? `<w:pPr>${pPr}</w:pPr>` : ''}${text ? `<w:r>${runs(text)}</w:r>` : ''}</w:p>`;
+    };
+
+    const body = [];
+    if (title) body.push(para(title, { style: 'Title' }));
+    sections.forEach((s, i) => {
+        body.push(para(s.title, { style: 'Heading1', pageBreak: i > 0 }));
+        s.parts.forEach((part) => {
+            const lines = part.replace(/\r/g, '').split('\n');
+            // Lines sit directly under each other; a gap separates one scene from the next.
+            lines.forEach((line, j) => body.push(para(line, { after: j === lines.length - 1 ? 320 : 0 })));
+        });
+    });
+
+    const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+    const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    const f = xml(font);
+    const files = [
+        { name: '[Content_Types].xml', text: head
+            + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            + '<Default Extension="xml" ContentType="application/xml"/>'
+            + '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+            + '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'
+            + '<Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>'
+            + '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>'
+            + '</Types>' },
+        { name: '_rels/.rels', text: head
+            + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'
+            + '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>'
+            + '</Relationships>' },
+        { name: 'docProps/core.xml', text: head
+            + '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
+            + `<dc:title>${xml(title || 'CounterPlot export')}</dc:title>`
+            + `<dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().replace(/\.\d+Z$/, 'Z')}</dcterms:created>`
+            + '</cp:coreProperties>' },
+        { name: 'word/_rels/document.xml.rels', text: head
+            + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+            + '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>'
+            + '</Relationships>' },
+        // Tells Word this is a current-version document, so it doesn't open in "Compatibility Mode".
+        { name: 'word/settings.xml', text: head
+            + `<w:settings ${W}><w:compat>`
+            + '<w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/>'
+            + '</w:compat></w:settings>' },
+        { name: 'word/styles.xml', text: head
+            + `<w:styles ${W}>`
+            + `<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${f}" w:hAnsi="${f}" w:eastAsia="${f}" w:cs="${f}"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:rPrDefault>`
+            + '<w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'
+            + '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>'
+            + '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>'
+            + '<w:pPr><w:spacing w:after="360"/></w:pPr><w:rPr><w:b/><w:sz w:val="40"/><w:szCs w:val="40"/></w:rPr></w:style>'
+            + '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>'
+            + '<w:pPr><w:keepNext/><w:spacing w:before="240" w:after="240"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="30"/><w:szCs w:val="30"/></w:rPr></w:style>'
+            + '</w:styles>' },
+        { name: 'word/document.xml', text: head
+            + `<w:document ${W}><w:body>${body.join('')}`
+            + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>'
+            + '</w:body></w:document>' }
+    ];
+    return makeZip(files, DOCX_MIME);
+}
+
+function downloadBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = h('a', { href: url, download: name, style: { display: 'none' } });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+function pickFile(accept) {
+    return new Promise((resolve) => {
+        const inp = h('input', { type: 'file', accept });
+        inp.addEventListener('change', () => resolve(inp.files[0] || null));
+        inp.addEventListener('cancel', () => resolve(null));
+        inp.click();
+    });
+}
+
+const hasFiles = (e) => !!(e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files'));
+
+function fitTextarea(ta) {
+    const sc = ta.closest('.merge-scroll');
+    const top = sc ? sc.scrollTop : 0;
+    ta.style.height = 'auto';
+    ta.style.height = (ta.scrollHeight + 2) + 'px';
+    if (sc) sc.scrollTop = top;
+}
+
+/* =====================================================================
+   The application
+   ===================================================================== */
+class CounterPlot {
+    constructor() {
+        this.project = emptyProject();
+        this.mode = 'write';          // 'write' | 'merge'
+        this.shuffle = null;          // { type: 'storyline' | 'merge', id }
+        this.mergeView = 'blocks';    // 'blocks' | 'read'
+        this.side = null;             // { mergeId } while Side-by-Side is showing
+        this.sidePrev = null;         // the view to return to when Side-by-Side closes
+        this.dirty = false;           // changes not yet saved to a file
+        this.fileHandle = null;
+        this.fileName = '';
+        this.token = 0;               // bumps whenever the whole project is replaced
+        this.drag = null;
+        this.menu = null;
+        this.dialogs = [];
+        this.boundKey = null;
+        this.prefs = loadPrefs();
+
+        this.cacheDom();
+        this.bindEvents();
+        this.applyPrefs();
+        this.boot();
+    }
+
+    /* ---------------- setup ---------------- */
+    cacheDom() {
+        const $ = (id) => document.getElementById(id);
+        Object.assign(this, {
+            workspace: $('workspace'), leftPanel: $('leftPanel'), rightPanel: $('rightPanel'), viewHost: $('viewHost'),
+            statusLeft: $('statusLeft'), statusRight: $('statusRight'),
+            btnMerge: $('btnMerge'), btnShuffle: $('btnShuffle'), mergeLbl: $('mergeLbl'), shuffleLbl: $('shuffleLbl'),
+            btnSide: $('btnSide'), sideLbl: $('sideLbl'),
+            titleBtn: $('projectTitle'), titleText: $('projectTitleText'),
+            btnNew: $('btnNew'), btnOpen: $('btnOpen'), btnSave: $('btnSave'), btnSaveAs: $('btnSaveAs'),
+            btnExport: $('btnExport'), btnFont: $('btnFont'), btnHelp: $('btnHelp'),
+            menuRoot: $('menuRoot'), modalRoot: $('modalRoot'), toastRoot: $('toastRoot'), preview: $('hoverPreview')
+        });
+        document.querySelectorAll('[data-icon]').forEach((el) => el.replaceWith(icon(el.dataset.icon)));
+
+        this.editor = h('textarea', { class: 'editor', spellcheck: true, 'aria-label': 'Editor' });
+        this.writeHead = h('div', { class: 'view-head' });
+        this.writeEmpty = h('div', { class: 'empty-wrap' });
+        this.writeView = h('section', { class: 'view write-view' },
+            this.writeHead,
+            h('div', { class: 'editor-scroll' }, h('div', { class: 'page' }, this.editor)),
+            this.writeEmpty);
+    }
+
+    bindEvents() {
+        this.btnMerge.addEventListener('click', () => this.toggleMerge());
+        this.btnShuffle.addEventListener('click', () => {
+            if (this.shuffle) this.exitShuffle();
+            else this.toggleMenu(this.btnShuffle, () => this.shuffleMenuItems());
+        });
+        this.btnSide.addEventListener('click', () => {
+            if (this.side) this.exitSide();
+            else if (!this.project.merges.length) {
+                this.closeMenu();
+                this.dialog({
+                    title: 'Side-by-Side needs a merge',
+                    message: 'Side-by-Side shows a merge as one lane per storyline, so it needs a merge to work from.\n\nUse MERGE STORYLINES to create a merge and drag some scenes into it. Your merges will then be listed here.',
+                    buttons: [{ label: 'Close', value: 'ok', kind: 'primary' }]
+                });
+            }
+            else this.toggleMenu(this.btnSide, () => this.sideMenuItems());
+        });
+        this.titleBtn.addEventListener('click', () => this.renameProject());
+        this.btnNew.addEventListener('click', () => this.newProject());
+        this.btnOpen.addEventListener('click', () => this.openProject());
+        this.btnSave.addEventListener('click', () => this.save(false));
+        this.btnSaveAs.addEventListener('click', () => this.save(true));
+        this.btnExport.addEventListener('click', () => this.exportDialog());
+        this.btnFont.addEventListener('click', () => this.toggleMenu(this.btnFont, () => this.fontMenuItems()));
+        this.btnHelp.addEventListener('click', () => this.showHelp());
+        this.statusRight.addEventListener('click', () => { if (this.dirty) this.save(false); });
+        this.editor.addEventListener('input', () => this.onEditorInput());
+
+        document.addEventListener('mousedown', (e) => {
+            if (this.menu && !this.menu.el.contains(e.target) && !this.menu.anchor.contains(e.target)) this.closeMenu();
+        });
+        // A block only becomes draggable while its grip handle is held down.
+        document.addEventListener('mouseup', () => {
+            document.querySelectorAll('.block[draggable="true"]').forEach((b) => { b.draggable = false; });
+        });
+        document.addEventListener('keydown', (e) => this.onKey(e));
+        document.addEventListener('dragend', () => this.endDrag());
+        window.addEventListener('resize', () => { this.closeMenu(); this.fitBlocks(); });
+        // Printing a merge always uses the clean read-through layout.
+        window.addEventListener('beforeprint', () => {
+            if (this.mode === 'merge' && !this.shuffle && this.currentMerge() && this.mergeView !== 'read') { this.mergeView = 'read'; this.renderMerge(); }
+        });
+        window.addEventListener('beforeunload', (e) => {
+            this.flush();
+            if (this.dirty && !this.isEmpty()) { e.preventDefault(); e.returnValue = ''; }
+        });
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') this.flush(); });
+        window.addEventListener('storage', (e) => {
+            if (e.key === STORAGE_KEY && !this.otherTabWarned) {
+                this.otherTabWarned = true;
+                this.toast('CounterPlot is also open in another tab or window. Please work in only one at a time — they share the same browser autosave.', { kind: 'warn', timeout: 0 });
+            }
+        });
+        // Drop a project file (.cplot, or an older .storm) anywhere on the window to open it.
+        window.addEventListener('dragover', (e) => { if (hasFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+        window.addEventListener('drop', (e) => {
+            if (hasFiles(e)) {
+                e.preventDefault();
+                const f = e.dataTransfer.files[0];
+                if (f) this.openProject(f);
+            }
+            this.endDrag();
+        });
+    }
+
+    boot() {
+        let raw = safe(() => localStorage.getItem(STORAGE_KEY));
+        const legacyRaw = safe(() => localStorage.getItem(LEGACY_KEY));
+        let legacy = false, fromOld = false;
+        if (!raw) {
+            // First run under the CounterPlot name: bring across the StoryStormer V3–V6 autosave, if any.
+            // (The old copy is left where it is, so older versions still open their own work.)
+            const old = safe(() => localStorage.getItem(OLD_STORAGE_KEY));
+            if (old) {
+                raw = old;
+                fromOld = true;
+                const oldSig = safe(() => localStorage.getItem(OLD_SIG_KEY));
+                if (oldSig) safe(() => localStorage.setItem(LEGACY_SIG_KEY, oldSig));
+            } else if (legacyRaw) {
+                raw = legacyRaw;
+                legacy = true;
+            }
+        }
+        if (raw) {
+            try {
+                this.project = normalizeProject(JSON.parse(raw));
+                this.dirty = legacy ? true : safe(() => localStorage.getItem(fromOld ? OLD_DIRTY_KEY : DIRTY_KEY) === '1', false);
+                if (fromOld) this.persist();   // from now on it's kept under the CounterPlot name
+                if (legacy && !(this.isEmpty() && !this.project.title)) {
+                    this.legacySource = true;
+                    this.persist();
+                    safe(() => localStorage.setItem(LEGACY_SIG_KEY, hashText(legacyRaw)));
+                    setTimeout(() => this.toast('Welcome to CounterPlot (formerly StoryStormer) — your work from the previous version has been brought across.', { timeout: 8000 }), 300);
+                } else if (!legacy && legacyRaw) {
+                    // If V2 has been used again since its work was brought across, offer the newer V2 work.
+                    const sig = safe(() => localStorage.getItem(LEGACY_SIG_KEY));
+                    const now = hashText(legacyRaw);
+                    if (sig && sig !== now) {
+                        safe(() => localStorage.setItem(LEGACY_SIG_KEY, now));
+                        setTimeout(() => this.toast('StoryStormer V2 has newer autosaved work than when it was brought across. Open it here?', {
+                            timeout: 0, action: { label: 'Bring it across', fn: () => this.importLegacyAutosave(legacyRaw) }
+                        }), 400);
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+                if (!legacy && !fromOld) safe(() => localStorage.setItem(STORAGE_KEY + '_unreadable', raw));
+                this.project = emptyProject();
+                setTimeout(() => this.toast("The autosaved project couldn't be read (a copy was kept). Open a saved project file to continue.", { kind: 'warn', timeout: 0 }), 300);
+            }
+        }
+        this.renderAll();
+        if (this.isEmpty() && !this.project.title) setTimeout(() => this.newProject(), 150);
+    }
+
+    /* ---------------- data access ---------------- */
+    get ui() { return this.project.ui; }
+    isEmpty() { const p = this.project; return !p.storylines.length && !p.characters.length && !p.merges.length; }
+    storyline(id) { return this.project.storylines.find((s) => s.id === id) || null; }
+    merge(id) { return this.project.merges.find((m) => m.id === id) || null; }
+    currentStoryline() { return this.storyline(this.ui.storylineId); }
+    currentMerge() { return this.merge(this.ui.mergeId); }
+    currentCharacter() { return this.project.characters.find((c) => c.id === this.ui.characterId) || null; }
+    currentScene() {
+        const sl = this.currentStoryline();
+        return sl ? sl.scenes.find((s) => s.id === sl.currentSceneId) || null : null;
+    }
+    /* Find a scene by id. A twin scene lives in several storylines: `preferSlId` picks which one to report. */
+    findScene(sceneId, preferSlId) {
+        if (!sceneId) return null;
+        const pref = preferSlId ? this.storyline(preferSlId) : null;
+        if (pref) { const sc = pref.scenes.find((s) => s.id === sceneId); if (sc) return { sl: pref, sc }; }
+        for (const sl of this.project.storylines) {
+            const sc = sl.scenes.find((s) => s.id === sceneId);
+            if (sc) return { sl, sc };
+        }
+        return null;
+    }
+    /* Every storyline a scene belongs to (more than one for a twin scene), in project order. */
+    storylinesOf(sc) { return this.project.storylines.filter((s) => s.scenes.includes(sc)); }
+    /* Keep a scene's STORYLINE: line listing every storyline it serves, e.g. "A-plot + B-plot". */
+    retitleTwin(sc) {
+        const sls = this.storylinesOf(sc);
+        if (sls.length) sc.content = retitleScene(sc.content, sls.map((s) => s.name).join(' + '), null);
+    }
+    /* The small "Twin · ● B-plot" marker shown next to a twin scene, listing the *other* storylines. */
+    twinTag(sc, sl, opts = {}) {
+        const sls = this.storylinesOf(sc);
+        if (sls.length < 2) return null;
+        const others = sls.filter((s) => s !== sl);
+        return h('span', { class: 'twin-tag' + (opts.full ? ' full' : ''), title: `${twinWord(sls.length)} scene — also in ${others.map((s) => `“${s.name}”`).join(' and ')}` },
+            icon('twin'),
+            opts.full ? h('span', { text: `${twinWord(sls.length)} · also in` }) : null,
+            others.map((s) => [h('span', { class: 'dot', style: { background: s.color } }), opts.full ? h('span', { class: 'twin-name', text: s.name }) : null]));
+    }
+    writeTarget() {
+        if (this.ui.panel === 'character') {
+            const c = this.currentCharacter();
+            return c ? { kind: 'char', obj: c } : null;
+        }
+        const sl = this.currentStoryline(), sc = this.currentScene();
+        return sc ? { kind: 'scene', obj: sc, sl } : null;
+    }
+    useCounts() {
+        const map = new Map(), m = this.currentMerge();
+        if (m) for (const b of m.blocks) if (b.sourceSceneId) map.set(b.sourceSceneId, (map.get(b.sourceSceneId) || 0) + 1);
+        return map;
+    }
+    blockInfo(b) {
+        const found = b.type === 'scene' ? this.findScene(b.sourceSceneId, b.sourceStorylineId) : null;
+        const sl = found ? found.sl : this.storyline(b.sourceStorylineId);
+        const label = b.label || {};
+        // A twin scene: its own storyline first, then the others it also serves.
+        const sls = found ? [found.sl, ...this.storylinesOf(found.sc).filter((s) => s !== found.sl)] : (sl ? [sl] : []);
+        const color = b.type === 'text' ? '#b8c0c9' : (sl ? sl.color : (label.color || '#9aa5b1'));
+        return {
+            found, sls, twin: sls.length > 1,
+            color, colors: sls.length > 1 ? sls.map((s) => s.color) : [color],
+            slName: sls.length > 1 ? sls.map((s) => s.name).join(' + ') : (sl ? sl.name : (label.storyline || 'Unknown storyline')),
+            scName: found ? found.sc.name : (label.scene || 'Scene'),
+            detached: b.type === 'scene' && !!found && !!b.detached,
+            missing: b.type === 'scene' && !found
+        };
+    }
+
+    /* ---------- one scene, one text: blocks read and write the scene itself ---------- */
+    linkedScene(b) {
+        if (b.type !== 'scene' || b.detached) return null;
+        return this.findScene(b.sourceSceneId);
+    }
+    blockText(b) {
+        const f = this.linkedScene(b);
+        return f ? f.sc.content : b.content;
+    }
+    setBlockText(b, text) {
+        const f = this.linkedScene(b);
+        if (f) f.sc.content = text;
+        b.content = text;   // keep the backup copy current
+    }
+    /* Refresh every block's backup copy (used if a scene is later deleted). */
+    refreshBackups() {
+        for (const m of this.project.merges) for (const b of m.blocks) {
+            const f = this.linkedScene(b);
+            if (f) {
+                b.content = f.sc.content;
+                b.label = { storyline: f.sl.name, scene: f.sc.name, color: f.sl.color };
+            }
+        }
+    }
+    shuffleSource() {
+        const s = this.shuffle;
+        if (!s) return null;
+        if (s.type === 'storyline') {
+            const sl = this.storyline(s.id);
+            return sl ? { name: sl.name, items: sl.scenes, sl } : null;
+        }
+        const m = this.merge(s.id);
+        return m ? { name: m.name, items: m.blocks, m } : null;
+    }
+    fixSelections() {
+        const P = this.project, ui = P.ui;
+        const first = P.storylines[0] ? P.storylines[0].id : null;
+        if (!this.storyline(ui.storylineId)) ui.storylineId = first;
+        if (!this.storyline(ui.leftStorylineId)) ui.leftStorylineId = ui.storylineId;
+        if (!this.merge(ui.mergeId)) ui.mergeId = P.merges[0] ? P.merges[0].id : null;
+        if (!this.currentCharacter()) ui.characterId = null;
+        if (ui.panel !== 'character') ui.panel = 'storyline';
+        for (const s of P.storylines) {
+            if (s.currentSceneId && !s.scenes.some((x) => x.id === s.currentSceneId)) s.currentSceneId = null;
+        }
+    }
+
+    /* ---------------- saving state ---------------- */
+    changed() {
+        this.editCount = (this.editCount || 0) + 1;
+        this.dirty = true;
+        this.schedulePersist();
+        this.renderStatusSoon();
+    }
+    schedulePersist() {
+        clearTimeout(this.persistTimer);
+        this.persistTimer = setTimeout(() => this.persist(), 500);
+    }
+    flush() { if (this.persistTimer) this.persist(); }
+    persist() {
+        clearTimeout(this.persistTimer);
+        this.persistTimer = null;
+        try {
+            this.refreshBackups();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(this.project));
+            localStorage.setItem(DIRTY_KEY, this.dirty ? '1' : '0');
+            if (this.storageFailed) { this.storageFailed = false; this.renderStatusSoon(); }
+        } catch (e) {
+            this.storageFailed = true;
+            this.renderStatusSoon();
+            if (!this.storageWarned) {
+                this.storageWarned = true;
+                this.toast("Couldn't autosave in this browser (its storage may be full). Use SAVE to keep your work safe in a file.", { kind: 'warn', timeout: 0 });
+            }
+        }
+    }
+    markSaved() { this.dirty = false; this.legacySource = false; this.persist(); this.renderStatus(); }
+
+    /* Run a destructive change with a one-click Undo. `undo` reverses just that one change,
+       so anything written after the deletion is never lost. */
+    withUndo(label, mutate, undo) {
+        const tok = this.token;
+        mutate();
+        this.changed();
+        this.renderAll();
+        this.toast(label, {
+            timeout: 10000,
+            action: {
+                label: 'Undo', fn: () => {
+                    if (this.token !== tok) return;
+                    undo();
+                    this.changed();
+                    this.renderAll();
+                }
+            }
+        });
+    }
+
+    /* ---------------- keyboard & editor ---------------- */
+    onKey(e) {
+        if (e.key === 'Escape') {
+            if (this.dialogs.length) { e.preventDefault(); this.dialogs[this.dialogs.length - 1].cancel(); return; }
+            if (this.menu) { this.closeMenu(); return; }
+            this.hidePreview();
+            return;
+        }
+        if (this.dialogs.length) return;
+        const mod = (e.ctrlKey || e.metaKey) && !e.altKey;
+        const key = e.key.toLowerCase();
+        if (mod && key === 's') { e.preventDefault(); this.save(e.shiftKey); }
+        else if (mod && key === 'o') { e.preventDefault(); this.openProject(); }
+    }
+
+    onEditorInput() {
+        const t = this.writeTarget();
+        if (!t || this.boundKey !== t.kind + ':' + t.obj.id) return;
+        t.obj.content = this.editor.value;
+        this.changed();
+    }
+
+    /* =================================================================
+       Rendering
+       ================================================================= */
+    renderAll() {
+        this.closeMenu();
+        this.hidePreview();
+        this.fixSelections();
+        if (this.side && !this.merge(this.side.mergeId)) this.restoreSidePrev();
+        if (this.shuffle && !this.shuffleSource()) this.shuffle = null;
+        this.workspace.classList.toggle('merging', this.mode === 'merge' && !this.side);
+        this.workspace.classList.toggle('shuffling', !!this.shuffle && !this.side);
+        this.workspace.classList.toggle('siding', !!this.side);
+        this.renderTopbar();
+        this.renderLeft();
+        this.renderRight();
+        this.renderMain();
+        this.renderStatus();
+    }
+
+    renderTopbar() {
+        const merging = this.mode === 'merge' && !this.side;
+        const shuffling = !!this.shuffle && !this.side;
+        this.btnMerge.classList.toggle('on', merging);
+        this.mergeLbl.textContent = merging ? 'EXIT MERGE' : 'MERGE STORYLINES';
+        this.btnShuffle.classList.toggle('on', shuffling);
+        this.shuffleLbl.textContent = shuffling ? 'END SHUFFLE' : 'SHUFFLE SCENES';
+        this.btnSide.classList.toggle('on', !!this.side);
+        this.sideLbl.textContent = this.side ? 'EXIT SIDE-BY-SIDE' : 'SIDE-BY-SIDE';
+        this.titleText.textContent = this.project.title || 'Untitled Project';
+        document.title = (this.project.title ? this.project.title + ' — ' : '') + 'CounterPlot';
+    }
+
+    renderStatusSoon() {
+        if (this.statusRaf) return;
+        this.statusRaf = requestAnimationFrame(() => { this.statusRaf = null; this.renderStatus(); });
+    }
+
+    renderStatus() {
+        let left = '';
+        if (this.side) {
+            const m = this.merge(this.side.mergeId);
+            if (m) {
+                const scenes = m.blocks.filter((b) => b.type === 'scene').length;
+                left = `Side-by-side: “${m.name}” · ${plural(scenes, 'scene')} across ${plural(this.sideLanes(m).length, 'storyline')}`;
+            }
+        } else if (this.shuffle) {
+            const s = this.shuffleSource();
+            if (s) left = `Shuffling “${s.name}” · ${plural(s.items.length, 'card')}`;
+        } else if (this.mode === 'merge') {
+            const m = this.currentMerge();
+            left = m
+                ? `${m.name} · ${plural(m.blocks.length, 'block')} · ${plural(m.blocks.reduce((n, b) => n + wordCount(this.blockText(b)), 0), 'word')}`
+                : 'No merge selected';
+        } else {
+            const t = this.writeTarget();
+            if (t) {
+                left = plural(wordCount(t.obj.content), 'word');
+                if (t.kind === 'scene') {
+                    const tot = t.sl.scenes.reduce((n, s) => n + wordCount(s.content), 0);
+                    left += `   ·   “${t.sl.name}”: ${plural(t.sl.scenes.length, 'scene')}, ${plural(tot, 'word')}`;
+                }
+            }
+        }
+        this.statusLeft.textContent = left;
+        this.statusRight.className = 'save-state ' + (this.dirty ? 'warn' : 'ok');
+        this.statusRight.textContent = !this.dirty
+            ? (this.fileName ? `✓ Saved to ${this.fileName}` : '✓ No unsaved changes')
+            : this.storageFailed
+                ? '⚠ Browser autosave is failing — click to save to a file now'
+                : '● Unsaved changes (safe in this browser) — click to save to a file';
+        this.statusRight.title = this.dirty ? 'Save to a file (Ctrl+S)' : '';
+        this.btnSave.classList.toggle('has-dot', this.dirty);
+    }
+
+    /* ---------- side panels ---------- */
+    renderRight() {
+        const merging = this.mode === 'merge', ui = this.ui;
+        const panel = merging ? 'storyline' : ui.panel;
+        const segBtn = (label, key) => h('button', { type: 'button', class: ui.panel === key ? 'on' : '', onclick: () => this.switchPanel(key) }, label);
+        const head = h('div', { class: 'panel-head' }, merging
+            ? h('div', { class: 'panel-title', text: 'Storylines' })
+            : h('div', { class: 'seg' }, segBtn('Storylines', 'storyline'), segBtn('Characters', 'character')));
+        let parts;
+        if (panel === 'storyline') {
+            const sl = this.currentStoryline();
+            parts = [
+                head,
+                this.storylinePicker('right'),
+                merging ? null : h('div', { class: 'panel-actions' },
+                    h('button', { type: 'button', class: 'btn btn-brand btn-block btn-slim', onclick: () => this.newStoryline('right') }, icon('plus'), 'New storyline'),
+                    h('button', { type: 'button', class: 'btn btn-brand btn-block btn-slim', disabled: !sl, title: sl ? `Add a scene to “${sl.name}”` : 'Create a storyline first', onclick: () => this.newScene() }, icon('plus'), 'New scene')),
+                this.sceneList(sl, 'right', merging ? this.useCounts() : null),
+                h('div', { class: 'panel-foot', text: merging
+                    ? 'Drag scenes into the merge, or double-click a scene to add it at the end. Hover to preview.'
+                    : 'Click to open · double-click to rename · drag to reorder.' })
+            ];
+        } else {
+            parts = [
+                head,
+                h('div', { class: 'panel-actions' },
+                    h('button', { type: 'button', class: 'btn btn-brand btn-block btn-slim', onclick: () => this.newCharacter() }, icon('plus'), 'New character')),
+                this.characterList(),
+                h('div', { class: 'panel-foot', text: 'Click to open · double-click to rename · drag to reorder.' })
+            ];
+        }
+        this.rightPanel.replaceChildren(...parts.filter(Boolean));
+    }
+
+    renderLeft() {
+        if (this.mode !== 'merge') { this.leftPanel.replaceChildren(); return; }
+        const m = this.currentMerge();
+        const mergeBtn = h('button', { type: 'button', class: 'picker' },
+            icon('merge'),
+            h('span', { class: 'picker-label' + (m ? '' : ' muted-label'), text: m ? m.name : (this.project.merges.length ? 'Choose a merge…' : 'No merges yet — create one') }),
+            h('span', { class: 'caret', text: '▼' }));
+        mergeBtn.addEventListener('click', () => this.toggleMenu(mergeBtn, () => this.mergeMenuItems()));
+        this.leftPanel.replaceChildren(
+            h('div', { class: 'panel-head' }, h('div', { class: 'panel-title', text: 'Merge document' })),
+            h('div', { class: 'picker-wrap' }, mergeBtn),
+            h('div', { class: 'panel-head sub' }, h('div', { class: 'panel-title', text: 'Browse a storyline' })),
+            this.storylinePicker('left'),
+            this.sceneList(this.storyline(this.ui.leftStorylineId), 'left', this.useCounts()),
+            h('div', { class: 'panel-foot', text: 'Drag scenes into the merge. ✓ = already used in this merge.' })
+        );
+    }
+
+    storylinePicker(side) {
+        const id = side === 'left' ? this.ui.leftStorylineId : this.ui.storylineId;
+        const sl = this.storyline(id);
+        const has = this.project.storylines.length > 0;
+        const btn = h('button', { type: 'button', class: 'picker', title: 'Choose, create or edit storylines' },
+            sl ? h('span', { class: 'dot', style: { background: sl.color } }) : null,
+            h('span', { class: 'picker-label' + (sl ? '' : ' muted-label'), text: sl ? sl.name : (has ? 'Choose a storyline…' : 'No storylines yet — create one') }),
+            h('span', { class: 'caret', text: '▼' }));
+        btn.addEventListener('click', () => this.toggleMenu(btn, () => this.storylineMenuItems(side, id)));
+        return h('div', { class: 'picker-wrap' }, btn);
+    }
+
+    storylineMenuItems(side, activeId) {
+        const items = [{ label: '+ New storyline', kind: 'new', onClick: () => this.newStoryline(side) }];
+        if (this.project.storylines.length) items.push({ sep: true });
+        for (const s of this.project.storylines) {
+            items.push({
+                label: s.name, dot: s.color, meta: plural(s.scenes.length, 'scene'), active: s.id === activeId,
+                onClick: () => this.selectStoryline(s.id, side),
+                actions: [
+                    { icon: 'edit', title: 'Rename / change colour', onClick: () => this.editStoryline(s) },
+                    { icon: 'x', title: 'Delete storyline', danger: true, onClick: () => this.deleteStoryline(s) }
+                ]
+            });
+        }
+        return items;
+    }
+
+    mergeMenuItems() {
+        const items = [{ label: '+ New merge', kind: 'new', onClick: () => this.newMerge() }];
+        if (this.project.merges.length) items.push({ sep: true });
+        for (const m of this.project.merges) {
+            items.push({
+                label: m.name, meta: plural(m.blocks.length, 'block'), active: m.id === this.ui.mergeId,
+                onClick: () => this.selectMerge(m.id),
+                actions: [
+                    { icon: 'edit', title: 'Rename merge', onClick: () => this.renameMerge(m) },
+                    { icon: 'copy', title: 'Duplicate merge (try an alternative running order)', onClick: () => this.duplicateMerge(m) },
+                    { icon: 'x', title: 'Delete merge', danger: true, onClick: () => this.deleteMerge(m) }
+                ]
+            });
+        }
+        return items;
+    }
+
+    sceneList(sl, side, uses) {
+        const list = h('div', { class: 'list' });
+        if (!sl) {
+            list.append(h('div', { class: 'list-empty', text: this.project.storylines.length
+                ? 'Choose a storyline above.'
+                : 'No storylines yet. Open the menu above and choose “+ New storyline”.' }));
+            return list;
+        }
+        if (!sl.scenes.length) {
+            list.append(h('div', { class: 'list-empty', text: this.mode === 'merge'
+                ? 'This storyline has no scenes yet.'
+                : 'No scenes yet. Click “New scene” to add one.' }));
+            return list;
+        }
+        sl.scenes.forEach((sc, i) => list.append(this.sceneItem(sl, sc, i, side, uses)));
+        return list;
+    }
+
+    sceneItem(sl, sc, index, side, uses) {
+        const merging = this.mode === 'merge';
+        const n = uses ? (uses.get(sc.id) || 0) : 0;
+        const active = !merging && side === 'right' && sl.currentSceneId === sc.id;
+        const el = h('div', { class: 'item' + (active ? ' active' : '') + (n ? ' used' : ''), draggable: true },
+            h('span', { class: 'item-bar', style: { background: sl.color } }),
+            h('span', { class: 'item-name', text: sc.name }),
+            this.twinTag(sc, sl),
+            n ? h('span', { class: 'badge', title: `Used ${n === 1 ? 'once' : n + ' times'} in this merge`, text: n > 1 ? `✓ ${n}` : '✓' }) : null,
+            merging ? null : h('span', { class: 'item-actions' },
+                iconBtn('edit', 'Rename scene', () => this.renameScene(sl, sc)),
+                iconBtn('twin', 'Twin scene — share this scene with other storylines', () => this.twinDialog(sl, sc)),
+                iconBtn('copy', 'Duplicate scene (a separate copy)', () => this.duplicateScene(sl, sc)),
+                this.storylinesOf(sc).length > 1
+                    ? iconBtn('x', 'Remove from this storyline (it stays in the others)', () => this.deleteScene(sl, sc), { danger: true })
+                    : iconBtn('x', 'Delete scene', () => this.deleteScene(sl, sc), { danger: true })));
+        if (merging) {
+            el.addEventListener('mouseenter', () => this.schedulePreview(el, sl, sc));
+            el.addEventListener('mouseleave', () => this.hidePreview());
+            el.addEventListener('dblclick', () => this.addSceneToEnd(sl, sc));
+            el.addEventListener('dragstart', (e) => {
+                this.hidePreview();
+                this.drag = { kind: 'scene', scId: sc.id };
+                e.dataTransfer.setData(DND_TYPE, sc.id);
+                e.dataTransfer.effectAllowed = 'copy';
+                el.classList.add('dragging');
+            });
+            el.addEventListener('dragend', () => { el.classList.remove('dragging'); this.endDrag(); });
+        } else {
+            // Hovering a scene that isn't already open shows a quick reminder of what happens in it.
+            el.addEventListener('mouseenter', () => { if (sl.currentSceneId !== sc.id) this.schedulePreview(el, sl, sc); });
+            el.addEventListener('mouseleave', () => this.hidePreview());
+            el.addEventListener('mousedown', () => this.hidePreview());
+            el.addEventListener('click', () => this.openScene(sl, sc));
+            el.addEventListener('dblclick', () => this.renameScene(sl, sc));
+            this.makeReorderable(el, sl.scenes, index, 'scenes:' + sl.id);
+        }
+        return el;
+    }
+
+    characterList() {
+        const list = h('div', { class: 'list' });
+        const chars = this.project.characters;
+        if (!chars.length) {
+            list.append(h('div', { class: 'list-empty', text: 'No characters yet. Click “New character” to add one.' }));
+            return list;
+        }
+        chars.forEach((c, i) => {
+            const el = h('div', { class: 'item' + (c.id === this.ui.characterId ? ' active' : ''), draggable: true },
+                h('span', { class: 'item-bar', style: { background: '#8a94a3' } }),
+                h('span', { class: 'item-name', text: c.name }),
+                h('span', { class: 'item-actions' },
+                    iconBtn('edit', 'Rename character', () => this.renameCharacter(c)),
+                    iconBtn('x', 'Delete character', () => this.deleteCharacter(c), { danger: true })));
+            el.addEventListener('click', () => this.openCharacter(c));
+            el.addEventListener('dblclick', () => this.renameCharacter(c));
+            this.makeReorderable(el, chars, i, 'characters');
+            list.append(el);
+        });
+        return list;
+    }
+
+    makeReorderable(el, list, index, key) {
+        const after = (e) => e.clientY > el.getBoundingClientRect().top + el.offsetHeight / 2;
+        el.addEventListener('dragstart', (e) => {
+            this.drag = { kind: 'reorder', key, index };
+            e.dataTransfer.setData(DND_TYPE, key);
+            e.dataTransfer.effectAllowed = 'move';
+            el.classList.add('dragging');
+        });
+        el.addEventListener('dragend', () => { el.classList.remove('dragging'); this.endDrag(); });
+        el.addEventListener('dragover', (e) => {
+            const d = this.drag;
+            if (!d || d.kind !== 'reorder' || d.key !== key) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            this.clearDropMarks();
+            el.classList.add(after(e) ? 'drop-after' : 'drop-before');
+        });
+        el.addEventListener('dragleave', (e) => { if (!el.contains(e.relatedTarget)) el.classList.remove('drop-before', 'drop-after'); });
+        el.addEventListener('drop', (e) => {
+            const d = this.drag;
+            if (!d || d.kind !== 'reorder' || d.key !== key) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const to = index + (after(e) ? 1 : 0);
+            this.endDrag();
+            if (moveItem(list, d.index, to)) { this.changed(); this.renderRight(); }
+        });
+    }
+
+    /* ---------- main area ---------- */
+    renderMain() {
+        if (this.side) return this.renderSide();
+        if (this.shuffle) return this.renderShuffle();
+        if (this.mode === 'merge') return this.renderMerge();
+        return this.renderWrite();
+    }
+
+    renderWrite() {
+        if (this.viewHost.firstChild !== this.writeView || this.viewHost.childNodes.length !== 1) this.viewHost.replaceChildren(this.writeView);
+        const t = this.writeTarget(), ui = this.ui;
+
+        // Header
+        // Renaming and creating live in the side panel, next to the items themselves.
+        let crumb;
+        const actions = [];
+        if (t && t.kind === 'scene') {
+            crumb = [h('span', { class: 'dot', style: { background: t.sl.color } }), h('span', { class: 'name', text: t.sl.name }), h('span', { class: 'sep', text: '›' }), h('strong', { text: t.obj.name })];
+            const tag = this.twinTag(t.obj, t.sl, { full: true });
+            if (tag) { tag.classList.add('clickable'); tag.addEventListener('click', () => this.twinDialog(t.sl, t.obj)); crumb.push(tag); }
+        } else if (t) {
+            crumb = [h('span', { class: 'kind-tag', text: 'CHARACTER' }), h('strong', { text: t.obj.name })];
+        } else if (ui.panel === 'storyline' && this.currentStoryline()) {
+            const sl = this.currentStoryline();
+            crumb = [h('span', { class: 'dot', style: { background: sl.color } }), h('strong', { text: sl.name })];
+        } else {
+            crumb = [h('strong', { text: ui.panel === 'character' ? 'Characters' : 'Storylines' })];
+        }
+        this.writeHead.replaceChildren(h('div', { class: 'crumb' }, crumb), h('div', { class: 'head-actions' }, actions));
+
+        if (!t) {
+            this.writeView.classList.add('is-empty');
+            this.boundKey = null;
+            this.writeEmpty.replaceChildren(this.writeEmptyCard());
+            return;
+        }
+        this.writeView.classList.remove('is-empty');
+        const key = t.kind + ':' + t.obj.id;
+        if (key !== this.boundKey || this.editor.value !== t.obj.content) {
+            this.editor.value = t.obj.content;
+            if (key !== this.boundKey) this.editor.scrollTop = 0;
+        }
+        this.boundKey = key;
+        this.editor.setAttribute('aria-label', t.kind === 'scene' ? `Scene: ${t.obj.name}` : `Character: ${t.obj.name}`);
+    }
+
+    writeEmptyCard() {
+        const ui = this.ui, P = this.project;
+        const card = (title, paras, btnLabel, fn) => h('div', { class: 'empty-card' },
+            h('h2', { text: title }), paras.map((p) => h('p', { text: p })),
+            btnLabel ? h('button', { type: 'button', class: 'btn btn-brand', onclick: fn }, icon('plus'), btnLabel) : null);
+        if (ui.panel === 'character') {
+            return P.characters.length
+                ? card('Choose a character', ['Pick a character from the list on the right, or create a new one.'], 'New character', () => this.newCharacter())
+                : card('Characters', ['Keep a profile for each of your characters here — who they are, what they want, and where they come from.'], 'Create a character', () => this.newCharacter());
+        }
+        const sl = this.currentStoryline();
+        if (!sl) {
+            return card('Welcome to CounterPlot', [
+                'Start by creating a storyline, then add scenes to it. Create as many storylines as you like — the A-plot, sub-plots, each character’s arc — each with as many scenes as you need.',
+                'When your storylines are developed, click MERGE STORYLINES to weave their scenes together into a single episode or screenplay outline.'
+            ], 'Create a storyline', () => this.newStoryline('right'));
+        }
+        if (!sl.scenes.length) return card(`“${sl.name}” has no scenes yet`, ['Add the first scene of this storyline.'], 'New scene', () => this.newScene());
+        return card('Choose a scene', [`Pick a scene from “${sl.name}” in the list on the right, or add a new one.`], 'New scene', () => this.newScene());
+    }
+
+    renderMerge(opts = {}) {
+        const m = this.currentMerge();
+        const prev = this.viewHost.querySelector('.merge-scroll');
+        const prevTop = (prev && this.lastMergeRendered === (m ? m.id + this.mergeView : null)) ? prev.scrollTop : 0;
+
+        const head = h('div', { class: 'view-head' },
+            h('div', { class: 'crumb' }, h('span', { class: 'kind-tag', text: 'MERGE' }), h('strong', { text: m ? m.name : 'No merge selected' }),
+                m ? iconBtn('edit', 'Rename merge', () => this.renameMerge(m)) : null),
+            m ? h('div', { class: 'head-actions' },
+                h('div', { class: 'segmented' },
+                    h('button', { type: 'button', class: this.mergeView === 'blocks' ? 'on' : '', title: 'Edit and arrange the blocks', onclick: () => this.setMergeView('blocks') }, icon('blocks'), 'Arrange'),
+                    h('button', { type: 'button', class: this.mergeView === 'read' ? 'on' : '', title: 'Read the merge as one continuous document', onclick: () => this.setMergeView('read') }, icon('read'), 'Read through')),
+                this.mergeView === 'blocks' ? h('button', { type: 'button', class: 'btn btn-sm', title: 'Add a text block (notes, act breaks, transitions) at the end', onclick: () => this.addTextBlock(m, m.blocks.length) }, icon('note'), 'Add note') : null,
+                h('button', { type: 'button', class: 'btn btn-sm', title: 'Print the merge, or save it as a PDF', onclick: () => this.printMerge() }, icon('print'), 'Print / PDF')) : null);
+
+        let body;
+        if (!m) {
+            const noSl = !this.project.storylines.length;
+            body = h('div', { class: 'empty-wrap' }, h('div', { class: 'empty-card' },
+                h('h2', { text: this.project.merges.length ? 'Choose a merge' : 'Create your first merge' }),
+                h('p', { text: 'A merge is where you weave scenes from all your storylines into one narrative — an episode, or a screenplay outline. You can have as many merges as you like (one per episode, or alternative running orders).' }),
+                noSl ? h('p', { text: 'Tip: you’ll need at least one storyline with scenes to drag in.' }) : null,
+                h('button', { type: 'button', class: 'btn btn-brand', onclick: () => this.newMerge() }, icon('plus'), 'New merge')));
+        } else if (this.mergeView === 'read') {
+            body = h('div', { class: 'merge-scroll' }, h('article', { class: 'read-view' },
+                h('h1', { text: m.name }),
+                m.blocks.length ? m.blocks.map((b) => {
+                    const info = this.blockInfo(b);
+                    return h('div', { class: 'read-block' + (b.type === 'text' ? ' is-text' : ''), style: { '--c': info.color } },
+                        b.type === 'scene' ? h('div', { class: 'read-label', text: `${info.slName} · ${info.scName}` }) : null,
+                        h('div', { class: 'read-text', text: this.blockText(b) }));
+                }) : h('p', { class: 'muted', text: 'This merge is empty.' })));
+        } else {
+            body = this.mergeBlocksView(m);
+        }
+
+        this.viewHost.replaceChildren(h('section', { class: 'view merge-view' }, head, body));
+        this.lastMergeRendered = m ? m.id + this.mergeView : null;
+        this.fitBlocks();
+        const scroll = this.viewHost.querySelector('.merge-scroll');
+        if (scroll) scroll.scrollTop = prevTop;
+        if (opts.flash || opts.focus) {
+            const id = opts.flash || opts.focus;
+            const el = this.viewHost.querySelector(`.block[data-id="${CSS.escape(id)}"]`);
+            if (el) {
+                el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                if (opts.flash) { el.classList.add('flash'); el.addEventListener('animationend', () => el.classList.remove('flash'), { once: true }); }
+                if (opts.focus) { const ta = el.querySelector('textarea'); if (ta) ta.focus(); }
+            }
+        }
+    }
+
+    mergeBlocksView(m) {
+        const list = h('div', { class: 'block-list' });
+        m.blocks.forEach((b, i) => list.append(this.blockEl(m, b, i)));
+        const empty = !m.blocks.length;
+        const endZone = h('div', { class: 'block-end' + (empty ? ' big' : '') },
+            h('div', { text: empty
+                ? 'Drag scenes here from the storyline panels on either side — or double-click a scene to add it.'
+                : 'Drop a scene here to add it at the end.' }),
+            h('button', { type: 'button', class: 'btn btn-sm', onclick: () => this.addTextBlock(m, m.blocks.length) }, icon('note'), 'Add a text / note block'));
+        const scroll = h('div', { class: 'merge-scroll' }, list, endZone);
+
+        const dropIndex = (y) => {
+            const blocks = list.querySelectorAll(':scope > .block');
+            for (let i = 0; i < blocks.length; i++) {
+                const r = blocks[i].getBoundingClientRect();
+                if (y < r.top + r.height / 2) return i;
+            }
+            return blocks.length;
+        };
+        const accepts = (d) => d && (d.kind === 'scene' || d.kind === 'block');
+        scroll.addEventListener('dragover', (e) => {
+            const d = this.drag;
+            if (!accepts(d)) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = d.kind === 'scene' ? 'copy' : 'move';
+            const idx = dropIndex(e.clientY);
+            this.clearDropMarks();
+            const blocks = list.querySelectorAll(':scope > .block');
+            if (idx < blocks.length) blocks[idx].classList.add('drop-before');
+            else endZone.classList.add('drop-here');
+            const r = scroll.getBoundingClientRect();
+            if (e.clientY < r.top + 50) scroll.scrollTop -= 16;
+            else if (e.clientY > r.bottom - 50) scroll.scrollTop += 16;
+        });
+        scroll.addEventListener('dragleave', (e) => { if (!scroll.contains(e.relatedTarget)) this.clearDropMarks(); });
+        scroll.addEventListener('drop', (e) => {
+            const d = this.drag;
+            if (!accepts(d)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const idx = dropIndex(e.clientY);
+            this.endDrag();
+            if (d.kind === 'scene') {
+                const f = this.findScene(d.scId);
+                if (f) this.insertSceneBlock(m, idx, f.sl, f.sc);
+            } else {
+                const from = m.blocks.findIndex((x) => x.id === d.id);
+                if (moveItem(m.blocks, from, idx)) { this.changed(); this.renderMerge({ flash: d.id }); }
+            }
+        });
+        return scroll;
+    }
+
+    blockEl(m, b, i) {
+        const info = this.blockInfo(b);
+        const count = m.blocks.length;
+        const linked = this.linkedScene(b);
+        const el = h('div', { class: 'block' + (b.type === 'text' ? ' is-text' : ''), 'data-id': b.id, 'data-src': linked ? linked.sc.id : null, style: { '--c': info.color } });
+        const ta = h('textarea', {
+            class: 'block-text', spellcheck: true, 'aria-label': b.type === 'text' ? 'Note' : `Scene: ${info.scName}`,
+            placeholder: b.type === 'text' ? 'Write a note, act break, transition…' : ''
+        });
+        ta.value = this.blockText(b);
+        ta.addEventListener('input', () => {
+            this.setBlockText(b, ta.value);
+            fitTextarea(ta);
+            // The same scene may appear more than once: keep every copy on screen identical.
+            const f = this.linkedScene(b);
+            if (f) {
+                this.viewHost.querySelectorAll(`.block[data-src="${CSS.escape(f.sc.id)}"] textarea`).forEach((other) => {
+                    if (other !== ta) { other.value = ta.value; fitTextarea(other); }
+                });
+            }
+            // Keep the caret in view when typing at the end of a long block.
+            if (ta.selectionStart === ta.value.length) {
+                const sc = ta.closest('.merge-scroll'), r = ta.getBoundingClientRect(), sr = sc.getBoundingClientRect();
+                if (r.bottom > sr.bottom - 20) sc.scrollTop += r.bottom - sr.bottom + 40;
+            }
+            this.changed();
+        });
+        ta.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); this.splitBlock(m, b, ta); }
+        });
+
+        const handle = h('span', { class: 'handle', title: 'Drag to move this block' }, icon('grip'));
+        handle.addEventListener('mousedown', () => { el.draggable = true; });
+
+        const label = b.type === 'text'
+            ? h('span', { class: 'block-label' }, h('span', { class: 'muted', text: 'Note / text' }))
+            : h('span', { class: 'block-label', title: `${info.slName} › ${info.scName}` },
+                h('span', { class: 'dot', style: { background: info.color } }),
+                h('span', { text: info.slName }), h('span', { class: 'muted', text: '›' }), h('span', { text: info.scName }),
+                info.missing ? h('span', { class: 'muted', text: '(original scene not found — kept here as a copy)' }) : null);
+
+        el.append(h('div', { class: 'block-head' },
+            handle,
+            h('span', { class: 'block-num', text: String(i + 1) }),
+            label,
+            iconBtn('up', 'Move up', () => this.moveBlock(m, i, i - 1), { disabled: i === 0 }),
+            iconBtn('down', 'Move down', () => this.moveBlock(m, i, i + 2), { disabled: i === count - 1 }),
+            info.found ? iconBtn('open', 'Open the original scene', () => this.openOriginal(b)) : null,
+            iconBtn('split', 'Split this block at the cursor (Ctrl+Enter)', () => this.splitBlock(m, b, ta)),
+            iconBtn('note', 'Add a text / note block below', () => this.addTextBlock(m, i + 1)),
+            iconBtn('x', 'Remove from this merge', () => this.removeBlock(m, b), { danger: true })));
+
+        if (info.detached) {
+            el.append(h('div', { class: 'sync-bar' },
+                h('span', { class: 'msg' }, icon('sync'), 'This merge version is different from the original scene. Choose which to keep — from then on, the scene is the same everywhere.'),
+                h('button', { type: 'button', class: 'btn btn-sm', onclick: () => this.resolveDetached(b, 'original') }, 'Keep original'),
+                h('button', { type: 'button', class: 'btn btn-sm btn-brand', onclick: () => this.resolveDetached(b, 'merge') }, 'Keep this version')));
+        }
+        el.append(ta);
+
+        el.addEventListener('dragstart', (e) => {
+            if (e.target !== el) return;
+            this.drag = { kind: 'block', id: b.id };
+            e.dataTransfer.setData(DND_TYPE, 'block');
+            e.dataTransfer.effectAllowed = 'move';
+            setTimeout(() => el.classList.add('dragging'), 0);
+        });
+        el.addEventListener('dragend', () => { el.draggable = false; el.classList.remove('dragging'); this.endDrag(); });
+        return el;
+    }
+
+    fitBlocks() { this.viewHost.querySelectorAll('.block-text').forEach(fitTextarea); }
+
+    renderShuffle() {
+        const src = this.shuffleSource();
+        const prev = this.viewHost.querySelector('.shuffle-scroll');
+        const prevTop = prev ? prev.scrollTop : 0;
+        const head = h('div', { class: 'view-head' },
+            h('div', { class: 'crumb' },
+                h('span', { class: 'kind-tag', text: 'SHUFFLE' }),
+                src.sl ? h('span', { class: 'dot', style: { background: src.sl.color } }) : null,
+                h('strong', { text: src.name }),
+                h('span', { class: 'muted', text: `· ${plural(src.items.length, 'card')}` })),
+            h('div', { class: 'head-actions' },
+                h('span', { class: 'hint', text: 'Drag cards to reorder · double-click a card to edit it' }),
+                h('button', { type: 'button', class: 'btn btn-brand btn-sm', onclick: () => this.exitShuffle() }, 'Done')));
+        const grid = h('div', { class: 'grid' });
+        src.items.forEach((it, i) => grid.append(this.cardEl(src, it, i)));
+        if (!src.items.length) grid.append(h('div', { class: 'list-empty', text: 'Nothing to shuffle here yet.' }));
+        const scroll = h('div', { class: 'shuffle-scroll' }, grid);
+        this.viewHost.replaceChildren(h('section', { class: 'view' }, head, scroll));
+        scroll.scrollTop = prevTop;
+    }
+
+    cardEl(src, it, i) {
+        let color, kicker, title, colors;
+        if (src.sl) {
+            // A twin scene shows every storyline it serves, starting with this one.
+            const sls = [src.sl, ...this.storylinesOf(it).filter((s) => s !== src.sl)];
+            color = src.sl.color; colors = sls.map((s) => s.color); title = it.name;
+            kicker = sls.length > 1 ? `${twinWord(sls.length)} · ${sls.map((s) => s.name).join(' + ')}` : src.sl.name;
+        } else {
+            const info = this.blockInfo(it);
+            color = info.color; colors = info.colors;
+            kicker = it.type === 'text' ? 'Note' : info.twin ? `${twinWord(info.sls.length)} · ${info.slName}` : info.slName;
+            title = it.type === 'text' ? (firstLine(this.blockText(it)) || 'Note') : info.scName;
+        }
+        const twin = colors.length > 1;
+        const card = h('div', { class: 'card' + (it.type === 'text' ? ' is-text' : '') + (twin ? ' twin' : ''), draggable: true, style: { '--c': color }, title: 'Drag to reorder · double-click to edit' },
+            twin ? h('div', { class: 'card-stripe', style: { background: stripes(colors) } }) : null,
+            h('div', { class: 'card-num', text: String(i + 1) }),
+            h('div', { class: 'card-sl', text: kicker }),
+            h('div', { class: 'card-title', text: title }),
+            h('div', { class: 'card-text', text: stripHeader(src.sl ? it.content : this.blockText(it)).slice(0, 300) }));
+        card.addEventListener('dragstart', (e) => {
+            this.drag = { kind: 'card', index: i };
+            e.dataTransfer.setData(DND_TYPE, 'card');
+            e.dataTransfer.effectAllowed = 'move';
+            setTimeout(() => card.classList.add('dragging'), 0);
+        });
+        card.addEventListener('dragend', () => { card.classList.remove('dragging'); this.endDrag(); });
+        card.addEventListener('dragover', (e) => {
+            if (!this.drag || this.drag.kind !== 'card') return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            if (this.drag.index !== i) { this.clearDropMarks(); card.classList.add('drop-target'); }
+        });
+        card.addEventListener('dragleave', (e) => { if (!card.contains(e.relatedTarget)) card.classList.remove('drop-target'); });
+        card.addEventListener('drop', (e) => {
+            const d = this.drag;
+            if (!d || d.kind !== 'card') return;
+            e.preventDefault();
+            e.stopPropagation();
+            this.endDrag();
+            if (d.index === i) return;
+            const [x] = src.items.splice(d.index, 1);
+            src.items.splice(i, 0, x);
+            this.changed();
+            this.renderShuffle();
+            this.renderStatus();
+        });
+        card.addEventListener('dblclick', () => this.editCard(src, it));
+        return card;
+    }
+
+    /* =================================================================
+       Menus, dialogs, toasts, previews
+       ================================================================= */
+    toggleMenu(anchor, build) {
+        if (this.menu && this.menu.anchor === anchor) { this.closeMenu(); return; }
+        this.openMenu(anchor, build());
+    }
+
+    openMenu(anchor, items) {
+        this.closeMenu();
+        this.hidePreview();
+        const el = h('div', { class: 'menu', role: 'menu' });
+        for (const it of items) {
+            if (it.sep) { el.append(h('div', { class: 'menu-sep' })); continue; }
+            if (it.heading) { el.append(h('div', { class: 'menu-heading', text: it.heading })); continue; }
+            if (it.disabled) { el.append(h('div', { class: 'menu-item disabled', text: it.label })); continue; }
+            const row = h('div', { class: 'menu-item' + (it.active ? ' active' : '') + (it.kind ? ' ' + it.kind : ''), role: 'menuitem', tabindex: '0' },
+                it.check !== undefined ? h('span', { class: 'check', text: it.check ? '✓' : '' }) : null,
+                it.dot ? h('span', { class: 'dot', style: { background: it.dot } }) : null,
+                h('span', { class: 'menu-label', text: it.label, style: it.font ? { fontFamily: it.font } : null }),
+                it.meta != null ? h('span', { class: 'menu-meta', text: it.meta }) : null,
+                it.actions ? h('span', { class: 'menu-acts' }, it.actions.map((a) =>
+                    iconBtn(a.icon, a.title, () => { this.closeMenu(); a.onClick(); }, { danger: a.danger }))) : null);
+            const activate = () => { this.closeMenu(); if (it.onClick) it.onClick(); };
+            row.addEventListener('click', activate);
+            row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); } });
+            el.append(row);
+        }
+        this.menuRoot.append(el);
+        const r = anchor.getBoundingClientRect();
+        el.style.minWidth = Math.max(r.width, 230) + 'px';
+        const w = el.offsetWidth, ht = el.offsetHeight;
+        let left = r.left, top = r.bottom + 5;
+        if (left + w > innerWidth - 8) left = Math.max(8, innerWidth - 8 - w);
+        if (top + ht > innerHeight - 8) top = Math.max(8, r.top - 5 - ht);
+        el.style.left = left + 'px';
+        el.style.top = top + 'px';
+        this.menu = { el, anchor };
+        anchor.classList.add('open');
+    }
+
+    closeMenu() {
+        if (!this.menu) return;
+        this.menu.el.remove();
+        this.menu.anchor.classList.remove('open');
+        this.menu = null;
+    }
+
+    /* A promise-based dialog. Resolves { action, text, color }; action is null if cancelled. */
+    dialog(opts) {
+        return new Promise((resolve) => {
+            this.closeMenu();
+            this.hidePreview();
+            const prevFocus = document.activeElement;
+            let color = opts.palette || null;
+            let input = null;
+            const overlay = h('div', { class: 'overlay' });
+            const box = h('div', { class: 'dialog' + (opts.size ? ' ' + opts.size : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': opts.title || 'Dialog' });
+            if (opts.title) box.append(h('h2', { text: opts.title }));
+            if (opts.message) box.append(h('p', { class: 'msg', text: opts.message }));
+            if (opts.input) {
+                if (opts.input.label) box.append(h('label', { class: 'field-label', text: opts.input.label }));
+                input = h('input', { class: 'text-input', type: 'text', value: opts.input.value || '', placeholder: opts.input.placeholder || '', maxlength: '200' });
+                box.append(input);
+            }
+            if (opts.palette) {
+                const swatches = PALETTE.map((c) => {
+                    const s = h('button', { type: 'button', class: 'swatch' + (c === color ? ' on' : ''), style: { background: c }, title: 'Use this colour', 'aria-label': 'Colour ' + c });
+                    s.addEventListener('click', () => { color = c; swatches.forEach((x) => x.classList.toggle('on', x === s)); });
+                    return s;
+                });
+                box.append(h('label', { class: 'field-label', style: { marginTop: '16px' }, text: 'Colour' }), h('div', { class: 'palette' }, swatches));
+            }
+            if (opts.body) box.append(h('div', { class: 'dialog-body' }, opts.body));
+            const buttons = opts.buttons || [{ label: 'OK', value: 'ok', kind: 'primary' }];
+            let done = false;
+            const close = (action) => {
+                if (done) return;
+                done = true;
+                overlay.remove();
+                this.dialogs = this.dialogs.filter((d) => d !== entry);
+                if (prevFocus && prevFocus.focus && document.contains(prevFocus)) prevFocus.focus();
+                resolve({ action, text: input ? input.value.trim() : '', color });
+            };
+            const entry = { cancel: () => close(null) };
+            const btnRow = h('div', { class: 'dialog-buttons' }, buttons.map((b) => h('button', {
+                type: 'button', class: 'btn' + (b.kind === 'primary' ? ' btn-brand' : b.kind === 'danger' ? ' btn-danger' : ''),
+                text: b.label, onclick: () => close(b.value)
+            })));
+            box.append(btnRow);
+            overlay.append(box);
+            overlay.addEventListener('mousedown', (e) => { if (e.target === overlay) close(null); });
+            if (input) {
+                input.addEventListener('keydown', (e) => {
+                    if (e.key !== 'Enter') return;
+                    e.preventDefault();
+                    const p = buttons.find((b) => b.kind === 'primary') || buttons[buttons.length - 1];
+                    close(p.value);
+                });
+            }
+            this.modalRoot.append(overlay);
+            this.dialogs.push(entry);
+            setTimeout(() => {
+                if (opts.autofocus) { opts.autofocus.focus(); return; }
+                if (input) { input.focus(); input.select(); return; }
+                // For dangerous choices, focus the safe (first) button so Enter can't delete by accident.
+                const btns = btnRow.querySelectorAll('button');
+                const target = buttons.some((b) => b.kind === 'danger') ? btns[0] : (btnRow.querySelector('.btn-brand') || btns[btns.length - 1]);
+                if (target) target.focus();
+            }, 20);
+        });
+    }
+
+    async ask(title, value, { label, okLabel = 'OK', message, placeholder } = {}) {
+        const r = await this.dialog({
+            title, message, input: { value, label, placeholder },
+            buttons: [{ label: 'Cancel', value: null }, { label: okLabel, value: 'ok', kind: 'primary' }]
+        });
+        return r.action === 'ok' ? r.text : null;
+    }
+
+    async confirm(title, message, okLabel = 'OK', danger = false) {
+        const r = await this.dialog({ title, message, buttons: [{ label: 'Cancel', value: null }, { label: okLabel, value: 'ok', kind: danger ? 'danger' : 'primary' }] });
+        return r.action === 'ok';
+    }
+
+    toast(msg, { kind = 'info', action = null, timeout = 4500 } = {}) {
+        const t = h('div', { class: 'toast ' + kind, role: 'status' });
+        let timer = null;
+        const close = () => { clearTimeout(timer); t.remove(); };
+        t.append(h('span', { text: msg }));
+        if (action) t.append(h('button', { type: 'button', class: 'btn btn-sm btn-brand', text: action.label, onclick: () => { close(); action.fn(); } }));
+        t.append(h('button', { type: 'button', class: 'toast-x', title: 'Dismiss', 'aria-label': 'Dismiss', text: '×', onclick: close }));
+        if (action) t.dataset.keep = '1';
+        this.toastRoot.append(t);
+        // Trim old toasts, but never push out one that still offers Undo.
+        let extra = this.toastRoot.children.length - 4;
+        for (const old of Array.from(this.toastRoot.children)) {
+            if (extra <= 0) break;
+            if (old !== t && !old.dataset.keep) { old.remove(); extra--; }
+        }
+        if (timeout) timer = setTimeout(close, timeout);
+        return close;
+    }
+
+    schedulePreview(el, sl, sc) {
+        clearTimeout(this.pvTimer);
+        this.pvTimer = setTimeout(() => this.showPreview(el, sl, sc), 350);
+    }
+
+    showPreview(el, sl, sc) {
+        if (this.drag || this.menu || this.dialogs.length || !document.contains(el)) return;
+        const pv = this.preview;
+        // Who and where (from the scene header, if filled in), then the first ~60 words of the scene itself.
+        const meta = sc.content.split('\n').slice(0, 4)
+            .map((l) => l.trim().match(/^(CHARACTERS|LOCATION):\s*(.+)$/))
+            .filter(Boolean)
+            .map((m) => `${m[1] === 'CHARACTERS' ? 'Characters' : 'Location'}: ${m[2]}`);
+        const words = stripHeader(sc.content).trim().split(/\s+/).filter(Boolean);
+        const body = words.slice(0, 60).join(' ') + (words.length > 60 ? ' …' : '');
+        pv.replaceChildren(
+            h('div', { class: 'pv-title' }, h('span', { class: 'dot', style: { background: sl.color } }), h('span', { text: sc.name })),
+            meta.length ? h('div', { class: 'pv-meta' }, meta.map((t) => h('div', { text: t }))) : null,
+            h('div', { class: 'pv-text', text: body || '(This scene has no text yet.)' }));
+        pv.classList.add('show');
+        const r = el.getBoundingClientRect();
+        const panel = el.closest('.panel').getBoundingClientRect();
+        const w = pv.offsetWidth, ht = pv.offsetHeight;
+        const left = el.closest('.panel.left') ? panel.right + 10 : panel.left - 10 - w;
+        const top = Math.min(Math.max(8, r.top - 20), innerHeight - ht - 8);
+        pv.style.left = Math.max(8, left) + 'px';
+        pv.style.top = top + 'px';
+    }
+
+    hidePreview() {
+        clearTimeout(this.pvTimer);
+        if (this.preview) this.preview.classList.remove('show');
+    }
+
+    endDrag() {
+        this.drag = null;
+        this.clearDropMarks();
+        document.querySelectorAll('.dragging').forEach((n) => n.classList.remove('dragging'));
+    }
+
+    clearDropMarks() {
+        document.querySelectorAll('.drop-before, .drop-after, .drop-here, .drop-target')
+            .forEach((n) => n.classList.remove('drop-before', 'drop-after', 'drop-here', 'drop-target'));
+    }
+
+    shuffleMenuItems() {
+        const sls = this.project.storylines.filter((s) => s.scenes.length > 0);
+        const ms = this.project.merges.filter((m) => m.blocks.length > 0);
+        if (!sls.length && !ms.length) return [{ disabled: true, label: 'Nothing to shuffle yet — add some scenes first.' }];
+        const items = [];
+        if (sls.length) {
+            items.push({ heading: 'Storylines' });
+            sls.forEach((s) => items.push({ label: s.name, dot: s.color, meta: plural(s.scenes.length, 'scene'), onClick: () => this.enterShuffle('storyline', s.id) }));
+        }
+        if (ms.length) {
+            if (items.length) items.push({ sep: true });
+            items.push({ heading: 'Merges' });
+            ms.forEach((m) => items.push({ label: m.name, meta: plural(m.blocks.length, 'block'), onClick: () => this.enterShuffle('merge', m.id) }));
+        }
+        return items;
+    }
+
+    fontMenuItems() {
+        return [
+            { heading: 'Font' },
+            ...FONTS.map((f) => ({ label: f.label, font: f.value, check: this.prefs.font === f.value, onClick: () => this.setPref('font', f.value) })),
+            { sep: true },
+            { heading: 'Text size' },
+            ...SIZES.map((s) => ({ label: String(s), check: this.prefs.size === s, onClick: () => this.setPref('size', s) }))
+        ];
+    }
+
+    setPref(k, v) {
+        this.prefs[k] = v;
+        safe(() => localStorage.setItem(PREFS_KEY, JSON.stringify(this.prefs)));
+        this.applyPrefs();
+    }
+
+    applyPrefs() {
+        const r = document.documentElement.style;
+        r.setProperty('--editor-font', this.prefs.font);
+        r.setProperty('--editor-size', this.prefs.size + 'px');
+        this.fitBlocks();
+    }
+
+    /* =================================================================
+       Actions
+       ================================================================= */
+    toggleMerge() {
+        if (this.side) {
+            // From Side-by-Side, MERGE STORYLINES opens the merge that was being shown.
+            this.ui.mergeId = this.side.mergeId;
+            this.side = null;
+            this.shuffle = null;
+            this.mode = 'merge';
+            this.mergeView = 'blocks';
+            this.renderAll();
+            return;
+        }
+        this.shuffle = null;
+        this.mode = this.mode === 'merge' ? 'write' : 'merge';
+        if (this.mode === 'merge' && !this.storyline(this.ui.leftStorylineId)) this.ui.leftStorylineId = this.ui.storylineId;
+        this.renderAll();
+    }
+
+    switchPanel(key) {
+        if (this.ui.panel === key) return;
+        this.ui.panel = key;
+        this.schedulePersist();
+        this.renderRight();
+        this.renderMain();
+        this.renderStatus();
+    }
+
+    enterShuffle(type, id) { this.side = null; this.shuffle = { type, id }; this.renderAll(); }
+    exitShuffle() { this.shuffle = null; this.renderAll(); }
+
+    setMergeView(v) { this.mergeView = v; this.renderMerge(); }
+
+    printMerge() {
+        this.mergeView = 'read';
+        this.renderMerge();
+        setTimeout(() => window.print(), 60);
+    }
+
+    async renameProject() {
+        const name = await this.ask('Project title', this.project.title, { label: 'Title', okLabel: 'Save title', placeholder: 'e.g. Episode 12 — The Reckoning' });
+        if (name === null || name === this.project.title) return;
+        this.project.title = name;
+        this.changed();
+        this.renderTopbar();
+    }
+
+    /* ----- storylines ----- */
+    nextColor() {
+        const used = new Set(this.project.storylines.map((s) => s.color));
+        return PALETTE.find((c) => !used.has(c)) || PALETTE[this.project.storylines.length % PALETTE.length];
+    }
+
+    async newStoryline(side = 'right') {
+        const def = uniqueName(this.project.storylines, 'Storyline');
+        const r = await this.dialog({
+            title: 'New storyline',
+            message: 'A storyline is one thread of your story — for example the A-plot, a sub-plot, or one character’s arc.',
+            input: { value: def, label: 'Storyline name' },
+            palette: this.nextColor(),
+            buttons: [{ label: 'Cancel', value: null }, { label: 'Create storyline', value: 'ok', kind: 'primary' }]
+        });
+        if (r.action !== 'ok') return;
+        const sl = { id: uid('sl'), name: r.text || def, color: r.color, currentSceneId: null, scenes: [] };
+        this.project.storylines.push(sl);
+        if (side === 'left') this.ui.leftStorylineId = sl.id;
+        else this.ui.storylineId = sl.id;
+        if (!this.storyline(this.ui.storylineId)) this.ui.storylineId = sl.id;
+        if (!this.storyline(this.ui.leftStorylineId)) this.ui.leftStorylineId = sl.id;
+        if (this.mode === 'write') this.ui.panel = 'storyline';
+        this.changed();
+        this.renderAll();
+    }
+
+    selectStoryline(id, side) {
+        if (side === 'left') { this.ui.leftStorylineId = id; this.renderLeft(); }
+        else { this.ui.storylineId = id; this.renderRight(); if (this.mode === 'write') this.renderMain(); }
+        this.schedulePersist();
+        this.renderStatus();
+    }
+
+    async editStoryline(sl) {
+        const r = await this.dialog({
+            title: 'Storyline settings', input: { value: sl.name, label: 'Storyline name' }, palette: sl.color,
+            buttons: [{ label: 'Cancel', value: null }, { label: 'Save', value: 'ok', kind: 'primary' }]
+        });
+        if (r.action !== 'ok') return;
+        const name = r.text || sl.name;
+        if (name !== sl.name) this.renameStorylineTo(sl, name);
+        sl.color = r.color;
+        this.changed();
+        this.renderAll();
+    }
+
+    renameStorylineTo(sl, name) {
+        sl.name = name;
+        sl.scenes.forEach((sc) => this.retitleTwin(sc));
+        for (const m of this.project.merges) for (const b of m.blocks) {
+            if (b.sourceStorylineId !== sl.id) continue;
+            b.content = retitleScene(b.content, name, null);
+            if (b.label) b.label.storyline = name;
+        }
+    }
+
+    async deleteStoryline(sl) {
+        const twins = sl.scenes.filter((sc) => this.storylinesOf(sc).length > 1);
+        const ok = await this.confirm(`Delete “${sl.name}”?`,
+            `This deletes the storyline and its ${plural(sl.scenes.length, 'scene')}. Copies of its scenes that are already in merges will stay in those merges.`
+            + (twins.length ? `\n\n${plural(twins.length, 'twin scene')} will stay in the other storylines ${twins.length === 1 ? 'it serves' : 'they serve'}.` : '')
+            + '\n\nYou can undo this straight afterwards.',
+            'Delete storyline', true);
+        if (!ok) return;
+        const list = this.project.storylines, i = list.indexOf(sl);
+        this.refreshBackups();
+        this.withUndo(`Deleted storyline “${sl.name}”`,
+            () => { if (i >= 0) list.splice(i, 1); twins.forEach((sc) => this.retitleTwin(sc)); },
+            () => { reinsert(this.project.storylines, i, sl); twins.forEach((sc) => this.retitleTwin(sc)); });
+    }
+
+    /* ----- scenes ----- */
+    async newScene() {
+        const sl = this.currentStoryline();
+        if (!sl) return this.newStoryline('right');
+        const def = uniqueName(sl.scenes, 'Scene');
+        const name = await this.ask('New scene', def, { label: `Scene name (in “${sl.name}”)`, okLabel: 'Create scene' });
+        if (name === null) return;
+        const sc = { id: uid('sc'), name: name || def, content: sceneTemplate(sl.name, name || def) };
+        const at = sl.scenes.findIndex((s) => s.id === sl.currentSceneId);
+        sl.scenes.splice(at >= 0 ? at + 1 : sl.scenes.length, 0, sc);
+        sl.currentSceneId = sc.id;
+        this.ui.panel = 'storyline';
+        this.changed();
+        this.renderAll();
+        this.focusEditorEnd();
+    }
+
+    focusEditorEnd() {
+        setTimeout(() => {
+            if (this.mode !== 'write' || this.shuffle) return;
+            const len = this.editor.value.length;
+            this.editor.focus();
+            this.editor.setSelectionRange(len, len);
+        }, 30);
+    }
+
+    openScene(sl, sc) {
+        sl.currentSceneId = sc.id;
+        this.ui.storylineId = sl.id;
+        this.schedulePersist();
+        this.renderRight();
+        this.renderMain();
+        this.renderStatus();
+    }
+
+    async renameScene(sl, sc) {
+        const name = await this.ask('Rename scene', sc.name, { label: 'Scene name', okLabel: 'Rename' });
+        if (!name || name === sc.name) return;
+        sc.name = name;
+        sc.content = retitleScene(sc.content, null, name);
+        for (const m of this.project.merges) for (const b of m.blocks) {
+            if (b.sourceSceneId !== sc.id) continue;
+            b.content = retitleScene(b.content, null, name);
+            if (b.label) b.label.scene = name;
+        }
+        this.changed();
+        this.renderAll();
+    }
+
+    duplicateScene(sl, sc) {
+        let name = `${sc.name} (copy)`, n = 2;
+        while (sl.scenes.some((s) => s.name === name)) name = `${sc.name} (copy ${n++})`;
+        // A copy is a separate scene of this storyline only (even if the original is a twin).
+        const copy = { id: uid('sc'), name, content: retitleScene(sc.content, sl.name, name) };
+        sl.scenes.splice(sl.scenes.indexOf(sc) + 1, 0, copy);
+        sl.currentSceneId = copy.id;
+        this.ui.storylineId = sl.id;
+        this.changed();
+        this.renderAll();
+    }
+
+    /* Twin scenes: one scene that serves several storylines at once (common in soaps, where one
+       scene pushes two or three storylines forward). It is the same scene — the same text — in each
+       storyline: edit it anywhere and it changes everywhere. In a merge it is one block, which
+       Side-by-Side shows on the same row in each of its storylines' lanes. */
+    async twinDialog(sl, sc) {
+        const others = this.project.storylines.filter((s) => s !== sl);
+        if (!others.length) { this.toast('Create another storyline first — a twin scene is a scene shared between storylines.'); return; }
+        const checks = others.map((s) => {
+            const cb = h('input', { type: 'checkbox', checked: s.scenes.includes(sc) });
+            return { s, cb, row: h('label', { class: 'ex-item' }, cb, h('span', { class: 'dot', style: { background: s.color } }), h('span', { class: 'grow', text: s.name }), h('span', { class: 'menu-meta', text: plural(s.scenes.length, 'scene') })) };
+        });
+        const body = h('div', null,
+            h('div', { class: 'ex-section' }, h('h3', { text: 'This scene is in' }),
+                h('label', { class: 'ex-item' }, h('input', { type: 'checkbox', checked: true, disabled: true }), h('span', { class: 'dot', style: { background: sl.color } }), h('span', { class: 'grow', text: sl.name }), h('span', { class: 'menu-meta', text: 'this storyline' }))),
+            h('div', { class: 'ex-section' }, h('h3', { text: 'It also serves' }), checks.map((c) => c.row)));
+        const r = await this.dialog({
+            title: `Twin scene: “${sc.name}”`,
+            message: 'A twin scene is one scene that moves more than one storyline forward. It appears in each storyline you tick — the same scene, so a change made in one place shows everywhere. In Side-by-Side it sits on the same row in each storyline’s lane.',
+            body, size: 'wide',
+            buttons: [{ label: 'Cancel', value: null }, { label: 'Save', value: 'ok', kind: 'primary' }]
+        });
+        if (r.action !== 'ok') return;
+        const add = checks.filter((c) => c.cb.checked && !c.s.scenes.includes(sc)).map((c) => c.s);
+        const remove = checks.filter((c) => !c.cb.checked && c.s.scenes.includes(sc)).map((c) => c.s);
+        if (!add.length && !remove.length) return;
+        const before = [...add, ...remove].map((s) => ({ s, scenes: s.scenes.slice(), cur: s.currentSceneId }));
+        const oldContent = sc.content;
+        const names = (list) => list.map((s) => `“${s.name}”`).join(' and ');
+        const label = add.length && !remove.length
+            ? `“${sc.name}” is now also in ${names(add)} (added at the end — drag it into place)`
+            : !add.length ? `“${sc.name}” removed from ${names(remove)}`
+            : `“${sc.name}” added to ${names(add)} and removed from ${names(remove)}`;
+        this.withUndo(label,
+            () => {
+                add.forEach((s) => s.scenes.push(sc));
+                remove.forEach((s) => { s.scenes.splice(s.scenes.indexOf(sc), 1); if (s.currentSceneId === sc.id) s.currentSceneId = null; });
+                this.retitleTwin(sc);
+            },
+            () => {
+                before.forEach((x) => { x.s.scenes.splice(0, x.s.scenes.length, ...x.scenes); x.s.currentSceneId = x.cur; });
+                sc.content = oldContent;
+            });
+    }
+
+    deleteScene(sl, sc) {
+        const i = sl.scenes.indexOf(sc), wasCurrent = sl.currentSceneId === sc.id;
+        // A twin scene is only taken out of this storyline; it lives on in the others.
+        const others = this.storylinesOf(sc).filter((s) => s !== sl);
+        this.refreshBackups();   // merges keep a copy of the text if the scene is deleted
+        this.withUndo(others.length
+            ? `Removed “${sc.name}” from “${sl.name}” — it is still in ${others.map((s) => `“${s.name}”`).join(' and ')}`
+            : `Deleted scene “${sc.name}”`,
+            () => {
+                if (i >= 0) sl.scenes.splice(i, 1);
+                if (wasCurrent) sl.currentSceneId = null;
+                this.retitleTwin(sc);
+            },
+            () => {
+                if (!this.project.storylines.includes(sl)) { this.toast('Can’t restore — its storyline has been deleted.'); return; }
+                reinsert(sl.scenes, i, sc);
+                if (wasCurrent && !sl.currentSceneId) sl.currentSceneId = sc.id;
+                this.retitleTwin(sc);
+            });
+    }
+
+    /* ----- characters ----- */
+    async newCharacter() {
+        const def = uniqueName(this.project.characters, 'Character');
+        const name = await this.ask('New character', def, { label: 'Character name', okLabel: 'Create character' });
+        if (name === null) return;
+        const c = { id: uid('ch'), name: name || def, content: characterTemplate(name || def) };
+        this.project.characters.push(c);
+        this.ui.characterId = c.id;
+        this.ui.panel = 'character';
+        this.changed();
+        this.renderAll();
+        this.focusEditorEnd();
+    }
+
+    openCharacter(c) {
+        this.ui.characterId = c.id;
+        this.schedulePersist();
+        this.renderRight();
+        this.renderMain();
+        this.renderStatus();
+    }
+
+    async renameCharacter(c) {
+        const name = await this.ask('Rename character', c.name, { label: 'Character name', okLabel: 'Rename' });
+        if (!name || name === c.name) return;
+        c.name = name;
+        c.content = retitleCharacter(c.content, name);
+        this.changed();
+        this.renderAll();
+    }
+
+    deleteCharacter(c) {
+        const list = this.project.characters, i = list.indexOf(c);
+        this.withUndo(`Deleted character “${c.name}”`,
+            () => { if (i >= 0) list.splice(i, 1); },
+            () => reinsert(this.project.characters, i, c));
+    }
+
+    /* ----- merges ----- */
+    async newMerge() {
+        const def = uniqueName(this.project.merges, 'Merge');
+        const name = await this.ask('New merge', def, {
+            label: 'Merge name', okLabel: 'Create merge',
+            message: 'A merge is where you weave scenes from your storylines into one narrative — for example an episode, or a screenplay outline.'
+        });
+        if (name === null) return;
+        const m = { id: uid('mg'), name: name || def, laneOrder: [], blocks: [] };
+        this.project.merges.push(m);
+        this.ui.mergeId = m.id;
+        if (this.mode !== 'merge') this.mode = 'merge';
+        this.shuffle = null;
+        this.changed();
+        this.renderAll();
+    }
+
+    selectMerge(id) {
+        this.ui.mergeId = id;
+        this.schedulePersist();
+        this.renderLeft();
+        this.renderRight();
+        this.renderMain();
+        this.renderStatus();
+    }
+
+    async renameMerge(m) {
+        const name = await this.ask('Rename merge', m.name, { label: 'Merge name', okLabel: 'Rename' });
+        if (!name || name === m.name) return;
+        m.name = name;
+        this.changed();
+        this.renderAll();
+    }
+
+    duplicateMerge(m) {
+        let name = `${m.name} (copy)`, n = 2;
+        while (this.project.merges.some((x) => x.name === name)) name = `${m.name} (copy ${n++})`;
+        const copy = { id: uid('mg'), name, laneOrder: [...(m.laneOrder || [])], blocks: m.blocks.map((b) => ({ ...b, id: uid('blk'), label: b.label ? { ...b.label } : null })) };
+        this.project.merges.splice(this.project.merges.indexOf(m) + 1, 0, copy);
+        this.ui.mergeId = copy.id;
+        this.changed();
+        this.renderAll();
+        this.toast(`Created “${name}”.`, { timeout: 2500 });
+    }
+
+    async deleteMerge(m) {
+        const ok = await this.confirm(`Delete “${m.name}”?`,
+            `This deletes the merge and its ${plural(m.blocks.length, 'block')}. Your storylines and scenes are not affected.\n\nYou can undo this straight afterwards.`,
+            'Delete merge', true);
+        if (!ok) return;
+        const list = this.project.merges, i = list.indexOf(m);
+        this.withUndo(`Deleted merge “${m.name}”`,
+            () => { if (i >= 0) list.splice(i, 1); },
+            () => { reinsert(this.project.merges, i, m); this.ui.mergeId = m.id; });
+    }
+
+    /* ----- merge blocks ----- */
+    insertSceneBlock(m, index, sl, sc) {
+        const b = {
+            id: uid('blk'), type: 'scene', sourceStorylineId: sl.id, sourceSceneId: sc.id,
+            label: { storyline: sl.name, scene: sc.name, color: sl.color },
+            content: sc.content, detached: false
+        };
+        m.blocks.splice(Math.max(0, Math.min(index, m.blocks.length)), 0, b);
+        this.mergeView = 'blocks';   // show where it landed, even if we were in read-through
+        this.changed();
+        this.renderLeft();
+        this.renderRight();
+        this.renderMerge({ flash: b.id });
+        this.renderStatus();
+    }
+
+    addSceneToEnd(sl, sc) {
+        const m = this.currentMerge();
+        if (!m) { this.toast('Create a merge first — use the menu at the top of the left panel.'); return; }
+        this.insertSceneBlock(m, m.blocks.length, sl, sc);
+    }
+
+    addTextBlock(m, index) {
+        const b = { id: uid('blk'), type: 'text', sourceStorylineId: null, sourceSceneId: null, label: null, content: '', detached: false };
+        m.blocks.splice(index, 0, b);
+        this.mergeView = 'blocks';
+        this.changed();
+        this.renderMerge({ focus: b.id });
+        this.renderStatus();
+    }
+
+    moveBlock(m, from, to) {
+        const id = m.blocks[from] && m.blocks[from].id;
+        if (moveItem(m.blocks, from, to)) {
+            this.changed();
+            this.renderMerge({ flash: id });
+        }
+    }
+
+    removeBlock(m, b) {
+        const info = this.blockInfo(b);
+        const label = b.type === 'text' ? 'note' : `“${info.scName}”`;
+        const i = m.blocks.indexOf(b);
+        this.withUndo(`Removed ${label} from the merge`,
+            () => { if (i >= 0) m.blocks.splice(i, 1); },
+            () => {
+                if (!this.project.merges.includes(m)) { this.toast('Can’t restore — that merge has been deleted.'); return; }
+                reinsert(m.blocks, i, b);
+            });
+    }
+
+    /* Split a block at the cursor, so another scene can be dropped into the middle.
+       For a scene, this splits the scene itself: the second half becomes a new "(cont.)" scene
+       straight after it in its storyline, so the change is the same in every view. */
+    splitBlock(m, b, ta) {
+        const text = ta.value, pos = ta.selectionStart;
+        const before = text.slice(0, pos).replace(/\s+$/, ''), after = text.slice(pos).replace(/^\s+/, '');
+        if (!before.trim() || !after.trim()) { this.toast('Place the cursor inside the text where you want to split the block.'); return; }
+        const i = m.blocks.indexOf(b), oldB = b.content;
+        const f = this.linkedScene(b);
+        if (f) {
+            const { sl, sc } = f, oldScene = sc.content;
+            let name = `${sc.name} (cont.)`, n = 2;
+            while (sl.scenes.some((s) => s.name === name)) name = `${sc.name} (cont. ${n++})`;
+            // Give the new scene the same header (characters, location) under its new name.
+            const lines = oldScene.split('\n');
+            let k = 0;
+            while (k < lines.length && k < 4 && HEADER_RE.test(lines[k].trim())) k++;
+            const header = k ? retitleScene(lines.slice(0, k).join('\n'), null, name) + '\n\n' : '';
+            const ns = { id: uid('sc'), name, content: header + after };
+            const nb = { id: uid('blk'), type: 'scene', sourceStorylineId: sl.id, sourceSceneId: ns.id, label: { storyline: sl.name, scene: name, color: sl.color }, content: ns.content, detached: false };
+            // Splitting a twin scene gives a twin second half, in every storyline the scene serves.
+            const sls = this.storylinesOf(sc);
+            this.withUndo(`Scene split — the second half is now “${name}” in ${sls.map((s) => `“${s.name}”`).join(' and ')}`,
+                () => {
+                    sc.content = before; b.content = before;
+                    sls.forEach((s) => s.scenes.splice(s.scenes.indexOf(sc) + 1, 0, ns));
+                    m.blocks.splice(i + 1, 0, nb);
+                },
+                () => {
+                    sc.content = oldScene; b.content = oldB;
+                    sls.forEach((s) => { const a = s.scenes.indexOf(ns); if (a >= 0) s.scenes.splice(a, 1); });
+                    const j = m.blocks.indexOf(nb); if (j >= 0) m.blocks.splice(j, 1);
+                });
+            return;
+        }
+        const nb = { id: uid('blk'), type: 'text', sourceStorylineId: null, sourceSceneId: null, label: null, content: after, detached: false };
+        this.withUndo('Block split in two',
+            () => { b.content = before; m.blocks.splice(i + 1, 0, nb); },
+            () => { b.content = oldB; const j = m.blocks.indexOf(nb); if (j >= 0) m.blocks.splice(j, 1); });
+    }
+
+    /* A block whose text differs from its original scene (from an older file): the writer picks
+       one version, and from then on the block is linked to the scene. */
+    resolveDetached(b, keep) {
+        const f = this.findScene(b.sourceSceneId);
+        if (!f) return;
+        const old = { scene: f.sc.content, block: b.content };
+        this.withUndo(keep === 'merge' ? `“${f.sc.name}” now uses the merge version everywhere` : `“${f.sc.name}” now uses the original version everywhere`,
+            () => {
+                if (keep === 'merge') f.sc.content = b.content;
+                else b.content = f.sc.content;
+                b.detached = false;
+            },
+            () => { f.sc.content = old.scene; b.content = old.block; b.detached = true; });
+    }
+
+    openOriginal(b) {
+        const f = this.findScene(b.sourceSceneId);
+        if (!f) { this.toast('The original scene no longer exists.'); return; }
+        this.mode = 'write';
+        this.shuffle = null;
+        this.ui.panel = 'storyline';
+        this.ui.storylineId = f.sl.id;
+        f.sl.currentSceneId = f.sc.id;
+        this.schedulePersist();
+        this.renderAll();
+        this.editor.focus();
+    }
+
+    /* =================================================================
+       Side-by-Side: a merge shown as one lane per storyline,
+       with every scene on its own row in episode order.
+       ================================================================= */
+    sideMenuItems() {
+        const ms = this.project.merges;
+        if (!ms.length) return [{ disabled: true, label: 'No merges yet — create one with MERGE STORYLINES first.' }];
+        const items = [{ heading: 'Show a merge side by side' }];
+        for (const m of ms) {
+            const n = m.blocks.filter((b) => b.type === 'scene').length;
+            if (!n) items.push({ disabled: true, label: `${m.name} — no scenes yet` });
+            else items.push({ label: m.name, meta: plural(n, 'scene'), active: this.side && this.side.mergeId === m.id, onClick: () => this.enterSide(m.id) });
+        }
+        return items;
+    }
+
+    enterSide(mergeId) {
+        if (!this.side) this.sidePrev = { mode: this.mode, shuffle: this.shuffle, mergeView: this.mergeView };
+        this.side = { mergeId };
+        this.shuffle = null;
+        this.renderAll();
+        const sc = this.viewHost.querySelector('.sbs-scroll');
+        if (sc) sc.scrollTop = 0;
+    }
+
+    restoreSidePrev() {
+        const p = this.sidePrev || {};
+        this.side = null;
+        this.sidePrev = null;
+        this.mode = p.mode || 'write';
+        this.shuffle = p.shuffle || null;
+        this.mergeView = p.mergeView || 'blocks';
+    }
+
+    exitSide() { this.restoreSidePrev(); this.renderAll(); }
+
+    /* Which lane a block belongs in. */
+    laneOf(b) {
+        const info = this.blockInfo(b);
+        const sl = info.found ? info.found.sl : this.storyline(b.sourceStorylineId);
+        return sl
+            ? { key: 'sl:' + sl.id, name: sl.name, color: sl.color, sl }
+            : { key: 'label:' + info.slName, name: info.slName, color: info.color, sl: null };
+    }
+    /* Every lane a block appears in: one for most scenes, one per storyline for a twin scene. */
+    lanesOf(b) {
+        const info = b.type === 'scene' ? this.blockInfo(b) : null;
+        if (info && info.twin) return info.sls.map((sl) => ({ key: 'sl:' + sl.id, name: sl.name, color: sl.color, sl }));
+        return [this.laneOf(b)];
+    }
+
+    /* Lanes for a merge: by default the storyline with the most scenes comes first;
+       once the writer drags lanes around, their order is remembered per merge. */
+    sideLanes(m) {
+        const lanes = new Map();
+        for (const b of m.blocks) {
+            if (b.type !== 'scene') continue;
+            for (const l of this.lanesOf(b)) {
+                if (!lanes.has(l.key)) lanes.set(l.key, { ...l, count: 0 });
+                lanes.get(l.key).count++;
+            }
+        }
+        const P = this.project.storylines;
+        const byDefault = [...lanes.values()].sort((a, b) => {
+            if (a.sl && b.sl) return (b.sl.scenes.length - a.sl.scenes.length) || (P.indexOf(a.sl) - P.indexOf(b.sl));
+            return a.sl ? -1 : b.sl ? 1 : 0;
+        });
+        const saved = (m.laneOrder || []).filter((k) => lanes.has(k)).map((k) => lanes.get(k));
+        return [...saved, ...byDefault.filter((l) => !saved.includes(l))];
+    }
+
+    renderSide(opts = {}) {
+        const m = this.merge(this.side.mergeId);
+        const prev = this.viewHost.querySelector('.sbs-scroll');
+        const prevTop = prev ? prev.scrollTop : 0, prevLeft = prev ? prev.scrollLeft : 0;
+        const lanes = this.sideLanes(m);
+        const laneIndex = new Map(lanes.map((l, i) => [l.key, i]));
+        const sceneCount = m.blocks.filter((b) => b.type === 'scene').length;
+
+        const switchBtn = h('button', { type: 'button', class: 'btn btn-sm', title: 'Show a different merge' }, icon('columns'), 'Switch merge ▾');
+        switchBtn.addEventListener('click', () => this.toggleMenu(switchBtn, () => this.sideMenuItems()));
+        const head = h('div', { class: 'view-head' },
+            h('div', { class: 'crumb' },
+                h('span', { class: 'kind-tag', text: 'SIDE-BY-SIDE' }),
+                h('strong', { text: m.name }),
+                h('span', { class: 'muted', text: `· ${plural(sceneCount, 'scene')} across ${plural(lanes.length, 'storyline')}` })),
+            h('div', { class: 'head-actions' },
+                h('span', { class: 'hint sbs-hint', text: 'Drag a scene up or down to move it · drag a lane heading to move the lane · double-click to open' }),
+                switchBtn,
+                h('button', { type: 'button', class: 'btn btn-brand btn-sm', onclick: () => this.exitSide() }, 'Done')));
+
+        const cols = Math.max(1, lanes.length);
+        const grid = h('div', { class: 'sbs-grid', style: { gridTemplateColumns: `repeat(${cols}, minmax(200px, 1fr))` } });
+        const lastRow = m.blocks.length + 2;
+
+        lanes.forEach((l, i) => {
+            const headEl = h('div', { class: 'lane-head', draggable: true, title: 'Drag to move this lane', style: { gridColumn: String(i + 1), gridRow: '1', '--c': l.color } },
+                h('div', { class: 'lane-pill' }, h('span', { class: 'n', text: l.name }), h('span', { class: 'lane-count', text: `${l.count}` })));
+            this.makeLaneDraggable(headEl, m, lanes, i);
+            grid.append(headEl);
+            grid.append(h('div', { class: 'sbs-thread', style: { gridColumn: String(i + 1), gridRow: `2 / ${lastRow}`, '--c': l.color } }));
+        });
+
+        const laneKeys = m.blocks.map((b) => (b.type === 'scene' ? new Set(this.lanesOf(b).map((l) => l.key)) : null));
+        m.blocks.forEach((b, r) => {
+            const els = [];
+            if (b.type === 'text') {
+                els.push(h('div', { class: 'sbs-note', title: 'Double-click to open', style: { gridColumn: '1 / -1', gridRow: String(r + 2) } },
+                    h('span', { text: firstLine(this.blockText(b)) || 'Note' })));
+            } else {
+                const info = this.blockInfo(b), lanesHere = this.lanesOf(b), twin = lanesHere.length > 1;
+                const next = laneKeys[r + 1];
+                if (twin) {
+                    // One twin scene, shown in each of its storylines' lanes on the same row, joined by a band.
+                    const cols = lanesHere.map((l) => laneIndex.get(l.key));
+                    grid.append(h('div', { class: 'sbs-twinband', style: { gridColumn: `${Math.min(...cols) + 1} / ${Math.max(...cols) + 2}`, gridRow: String(r + 2), '--bg': stripes(info.colors) } }));
+                }
+                lanesHere.forEach((lane) => {
+                    const joined = next && next.has(lane.key);
+                    els.push(h('div', {
+                        class: 'sbs-card' + (joined ? ' joined' : '') + (twin ? ' twin' : ''), title: `${info.slName} › ${info.scName}`,
+                        style: { gridColumn: String(laneIndex.get(lane.key) + 1), gridRow: String(r + 2), '--c': lane.color }
+                    },
+                        h('div', { class: 'sbs-num', text: String(r + 1) }),
+                        twin ? h('div', { class: 'sbs-twin' }, icon('twin'), h('span', { text: `${twinWord(lanesHere.length)} scene` }),
+                            lanesHere.filter((l) => l !== lane).map((l) => h('span', { class: 'dot', title: l.name, style: { background: l.color } }))) : null,
+                        h('div', { class: 'sbs-title', text: info.scName }),
+                        h('div', { class: 'sbs-text', text: stripHeader(this.blockText(b)).trim().slice(0, 200) }),
+                        info.detached ? h('div', { class: 'sbs-sync', text: '⟳ Two versions — choose one in Merge view' }) : null));
+                });
+            }
+            els.forEach((el, k) => {
+                // Only the first card of a row counts as "the row" when working out where a drop lands.
+                if (k === 0) el.dataset.row = String(r);
+                el.dataset.id = b.id;
+                el.draggable = true;
+                el.addEventListener('dragstart', (e) => {
+                    this.drag = { kind: 'sbs', id: b.id };
+                    e.dataTransfer.setData(DND_TYPE, 'sbs');
+                    e.dataTransfer.effectAllowed = 'move';
+                    setTimeout(() => els.forEach((x) => x.classList.add('dragging')), 0);
+                });
+                el.addEventListener('dragend', () => { els.forEach((x) => x.classList.remove('dragging')); indicator.style.display = 'none'; this.endDrag(); });
+                el.addEventListener('dblclick', () => this.openSideBlock(m, b));
+                grid.append(el);
+            });
+        });
+
+        const indicator = h('div', { class: 'sbs-indicator' });
+        grid.append(indicator);
+        const scroll = h('div', { class: 'sbs-scroll' }, grid);
+
+        const rows = () => Array.from(grid.querySelectorAll('[data-row]')).sort((a, b) => a.dataset.row - b.dataset.row);
+        const dropIndex = (y) => {
+            const rs = rows();
+            for (let i = 0; i < rs.length; i++) {
+                const rc = rs[i].getBoundingClientRect();
+                if (y < rc.top + rc.height / 2) return i;
+            }
+            return rs.length;
+        };
+        grid.addEventListener('dragover', (e) => {
+            if (!this.drag || this.drag.kind !== 'sbs') return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            const rs = rows(), idx = dropIndex(e.clientY);
+            const top = idx < rs.length ? rs[idx].offsetTop - 9 : rs[rs.length - 1].offsetTop + rs[rs.length - 1].offsetHeight + 9;
+            indicator.style.top = top + 'px';
+            indicator.style.display = 'block';
+            const sr = scroll.getBoundingClientRect();
+            if (e.clientY < sr.top + 60) scroll.scrollTop -= 16;
+            else if (e.clientY > sr.bottom - 50) scroll.scrollTop += 16;
+        });
+        grid.addEventListener('dragleave', (e) => { if (!grid.contains(e.relatedTarget)) indicator.style.display = 'none'; });
+        grid.addEventListener('drop', (e) => {
+            const d = this.drag;
+            if (!d || d.kind !== 'sbs') return;
+            e.preventDefault();
+            e.stopPropagation();
+            const idx = dropIndex(e.clientY);
+            indicator.style.display = 'none';
+            this.endDrag();
+            this.sideMove(m, d.id, idx);
+        });
+
+        const body = sceneCount
+            ? scroll
+            : h('div', { class: 'empty-wrap' }, h('div', { class: 'empty-card' },
+                h('h2', { text: 'This merge has no scenes yet' }),
+                h('p', { text: 'Add scenes to it in Merge view, then come back to see them side by side.' })));
+        this.viewHost.replaceChildren(h('section', { class: 'view' }, head, body));
+        scroll.scrollTop = prevTop;
+        scroll.scrollLeft = prevLeft;
+        if (opts.flash) {
+            const all = grid.querySelectorAll(`[data-id="${CSS.escape(opts.flash)}"]`);
+            if (all.length) all[0].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+            all.forEach((el) => {
+                el.classList.add('flash');
+                el.addEventListener('animationend', () => el.classList.remove('flash'), { once: true });
+            });
+        }
+    }
+
+    makeLaneDraggable(el, m, lanes, index) {
+        const after = (e) => e.clientX > el.getBoundingClientRect().left + el.offsetWidth / 2;
+        el.addEventListener('dragstart', (e) => {
+            this.drag = { kind: 'lane', index };
+            e.dataTransfer.setData(DND_TYPE, 'lane');
+            e.dataTransfer.effectAllowed = 'move';
+            setTimeout(() => el.classList.add('dragging'), 0);
+        });
+        el.addEventListener('dragend', () => { el.classList.remove('dragging'); this.endDrag(); });
+        el.addEventListener('dragover', (e) => {
+            if (!this.drag || this.drag.kind !== 'lane') return;
+            e.preventDefault();
+            e.stopPropagation();
+            e.dataTransfer.dropEffect = 'move';
+            this.clearDropMarks();
+            el.classList.add(after(e) ? 'drop-after' : 'drop-before');
+        });
+        el.addEventListener('dragleave', (e) => { if (!el.contains(e.relatedTarget)) el.classList.remove('drop-before', 'drop-after'); });
+        el.addEventListener('drop', (e) => {
+            const d = this.drag;
+            if (!d || d.kind !== 'lane') return;
+            e.preventDefault();
+            e.stopPropagation();
+            const to = index + (after(e) ? 1 : 0);
+            this.endDrag();
+            const keys = lanes.map((l) => l.key);
+            if (moveItem(keys, d.index, to)) {
+                m.laneOrder = keys;
+                this.changed();
+                this.renderSide();
+            }
+        });
+    }
+
+    /* Re-time a block within the merge. If that changes the order of a storyline's own scenes,
+       the storyline's scene list (normal view) is re-ordered to match. */
+    sideMove(m, id, to) {
+        const from = m.blocks.findIndex((b) => b.id === id);
+        if (from < 0) return;
+        const b = m.blocks[from];
+        const found = this.blockInfo(b).found;
+        // A twin scene moves in every storyline it serves.
+        const sls = found ? this.storylinesOf(found.sc) : [];
+        const oldBlocks = m.blocks.slice(), oldScenes = sls.map((s) => s.scenes.slice());
+        if (!moveItem(m.blocks, from, to)) return;
+        const moved = sls.filter((s) => this.syncStorylineOrder(m, s));
+        this.changed();
+        this.renderSide({ flash: id });
+        this.renderStatus();
+        if (moved.length) {
+            const tok = this.token;
+            this.toast(`Moved. The scene order in ${moved.map((s) => `“${s.name}”`).join(' and ')} has been updated to match.`, {
+                timeout: 9000,
+                action: {
+                    label: 'Undo', fn: () => {
+                        if (this.token !== tok || m.blocks.length !== oldBlocks.length || sls.some((s, k) => s.scenes.length !== oldScenes[k].length)) return;
+                        m.blocks.splice(0, m.blocks.length, ...oldBlocks);
+                        sls.forEach((s, k) => s.scenes.splice(0, s.scenes.length, ...oldScenes[k]));
+                        this.changed();
+                        this.renderAll();
+                    }
+                }
+            });
+        }
+    }
+
+    /* Put the storyline's scenes that appear in this merge into the order they appear in the merge.
+       Scenes not in the merge keep their places in the list. Returns true if anything moved. */
+    syncStorylineOrder(m, sl) {
+        const firstPos = new Map();
+        m.blocks.forEach((b, i) => { if (b.sourceSceneId && !firstPos.has(b.sourceSceneId)) firstPos.set(b.sourceSceneId, i); });
+        const slots = [], inMerge = [];
+        sl.scenes.forEach((sc, i) => { if (firstPos.has(sc.id)) { slots.push(i); inMerge.push(sc); } });
+        inMerge.sort((a, b) => firstPos.get(a.id) - firstPos.get(b.id));
+        let moved = false;
+        slots.forEach((slot, k) => { if (sl.scenes[slot] !== inMerge[k]) { sl.scenes[slot] = inMerge[k]; moved = true; } });
+        return moved;
+    }
+
+    async openSideBlock(m, b) {
+        const info = this.blockInfo(b);
+        const title = b.type === 'text' ? 'Note' : `${info.slName} › ${info.scName}`;
+        const ta = h('textarea', { class: 'big-editor', spellcheck: true, 'aria-label': title });
+        ta.value = this.blockText(b);
+        ta.addEventListener('input', () => { this.setBlockText(b, ta.value); this.changed(); });
+        await this.dialog({
+            title, size: 'xl', body: ta, autofocus: ta,
+            message: this.linkedScene(b) ? 'Changes you make here appear everywhere this scene is used.' : null,
+            buttons: [{ label: 'Close', value: 'ok', kind: 'primary' }]
+        });
+        if (this.side) this.renderSide();
+    }
+
+    /* ----- shuffle card editing ----- */
+    async editCard(src, it) {
+        let title;
+        if (src.sl) title = `${src.sl.name} › ${it.name}`;
+        else { const info = this.blockInfo(it); title = it.type === 'text' ? 'Note' : `${info.slName} › ${info.scName}`; }
+        const ta = h('textarea', { class: 'big-editor', spellcheck: true, 'aria-label': title });
+        // Storyline cards are scenes; merge cards are blocks, which edit their scene directly.
+        ta.value = src.sl ? it.content : this.blockText(it);
+        ta.addEventListener('input', () => {
+            if (src.sl) it.content = ta.value;
+            else this.setBlockText(it, ta.value);
+            this.changed();
+        });
+        await this.dialog({ title, body: ta, size: 'xl', autofocus: ta, buttons: [{ label: 'Done', value: 'ok', kind: 'primary' }] });
+        if (this.shuffle) this.renderShuffle();
+    }
+
+    /* =================================================================
+       Files: new / open / save / export
+       ================================================================= */
+    serialize() {
+        this.refreshBackups();
+        return JSON.stringify({ ...this.project, format: FORMAT, version: 3, savedAt: new Date().toISOString() }, null, 2);
+    }
+
+    /* Projects always save as .cplot, so an older .storm file is never overwritten. */
+    suggestedBase() {
+        return cleanFileName(this.project.title) || 'My CounterPlot Project';
+    }
+
+    async save(saveAs = false) {
+        if (this.saving) return false;
+        this.saving = true;
+        try {
+            const data = this.serialize();
+            if (window.showSaveFilePicker) {
+                try {
+                    let handle = saveAs ? null : this.fileHandle;
+                    if (handle && handle.requestPermission && (await handle.requestPermission({ mode: 'readwrite' })) !== 'granted') handle = null;
+                    if (!handle) handle = await window.showSaveFilePicker({ suggestedName: this.suggestedBase() + FILE_EXT, types: [SAVE_TYPE] });
+                    const w = await handle.createWritable();
+                    await w.write(data);
+                    await w.close();
+                    this.fileHandle = handle;
+                    this.fileName = handle.name;
+                    this.markSaved();
+                    this.toast(`Saved to ${handle.name}`, { timeout: 2500 });
+                    return true;
+                } catch (e) {
+                    if (e && e.name === 'AbortError') return false;
+                    console.warn('Direct save failed, falling back to download:', e);
+                }
+            }
+            const base = this.fileName ? this.fileName.replace(/\.(cplot|storm|json)$/i, '') : this.suggestedBase();
+            const name = await this.ask('Save project', base, { label: 'File name — the project will be downloaded to your Downloads folder.', okLabel: 'Download' });
+            if (name === null) return false;
+            const file = (cleanFileName(name).replace(/\.(cplot|storm)$/i, '') || 'CounterPlot project') + FILE_EXT;
+            downloadBlob(new Blob([data], { type: 'application/json' }), file);
+            this.fileHandle = null;
+            this.fileName = file;
+            this.markSaved();
+            this.toast(`Downloaded ${file}`, { timeout: 3000 });
+            return true;
+        } finally {
+            this.saving = false;
+        }
+    }
+
+    /* Before replacing the current project, offer to save it. Returns true to carry on. */
+    async confirmDiscard() {
+        if (!this.dirty || this.isEmpty()) return true;
+        const r = await this.dialog({
+            title: 'Save your current project first?',
+            message: 'This project has changes that have not been saved to a file yet.',
+            buttons: [{ label: 'Cancel', value: null }, { label: "Don't save", value: 'discard' }, { label: 'Save first', value: 'save', kind: 'primary' }]
+        });
+        if (r.action === 'save') return (await this.save(false)) ? 'saved' : false;
+        return r.action === 'discard';
+    }
+
+    async importLegacyAutosave(raw) {
+        if (this.dialogs.length || !(await this.confirmDiscard())) return;
+        let p;
+        try { p = normalizeProject(JSON.parse(raw)); }
+        catch (e) { this.toast("Couldn't read the StoryStormer V2 autosave.", { kind: 'warn' }); return; }
+        this.replaceProject(p, { dirty: true, legacy: true, undoLabel: 'Brought across your StoryStormer V2 work' });
+    }
+
+    replaceProject(p, { fileHandle = null, fileName = '', dirty = false, legacy = false, undoLabel = null } = {}) {
+        const prev = { snap: JSON.stringify(this.project), handle: this.fileHandle, name: this.fileName, dirty: this.dirty, legacy: this.legacySource, empty: this.isEmpty() && !this.project.title };
+        this.legacySource = legacy;
+        this.project = p;
+        this.fileHandle = fileHandle;
+        this.fileName = fileName;
+        this.dirty = dirty;
+        this.mode = 'write';
+        this.shuffle = null;
+        this.side = null;
+        this.sidePrev = null;
+        this.mergeView = 'blocks';
+        this.boundKey = null;
+        this.token++;
+        this.persist();
+        this.renderAll();
+        if (undoLabel && !prev.empty) {
+            const tok = this.token, edits = this.editCount;
+            this.toast(undoLabel, {
+                timeout: 10000,
+                action: {
+                    label: 'Undo', fn: async () => {
+                        if (this.token !== tok) return;
+                        if (this.editCount !== edits && !(await this.confirm('Go back to the previous project?', 'Changes you have made since will be lost.', 'Go back', true))) return;
+                        if (this.token !== tok) return;
+                        this.replaceProject(normalizeProject(JSON.parse(prev.snap)), { fileHandle: prev.handle, fileName: prev.name, dirty: prev.dirty, legacy: prev.legacy });
+                    }
+                }
+            });
+        }
+    }
+
+    async newProject() {
+        if (this.dialogs.length) return;
+        if (!(await this.confirmDiscard())) return;
+        const fresh = this.isEmpty() && !this.project.title;
+        const r = await this.dialog({
+            title: fresh ? 'Welcome to CounterPlot' : 'Start a new project',
+            message: fresh
+                ? 'Give your project a title to get started. You can change it any time by clicking the title at the top.'
+                : 'Give the new project a title (you can change it later).',
+            input: { value: '', label: 'Project title', placeholder: 'e.g. Episode 12 — The Reckoning' },
+            buttons: [{ label: fresh ? 'Skip for now' : 'Cancel', value: fresh ? 'skip' : null }, { label: 'Create project', value: 'ok', kind: 'primary' }]
+        });
+        if (r.action === null) return;
+        const p = emptyProject();
+        p.title = r.action === 'ok' ? r.text : '';
+        this.replaceProject(p, { undoLabel: 'Started a new project' });
+    }
+
+    async openProject(file = null) {
+        if (this.dialogs.length) return;
+        if (file && !/\.(cplot|storm|json)$/i.test(file.name)) {
+            this.toast(`“${file.name}” isn't a CounterPlot project. Projects end in ${FILE_EXT} (or .storm for older StoryStormer projects).`);
+            return;
+        }
+        const ok = await this.confirmDiscard();
+        if (!ok) return;
+        // Browsers only show a file picker straight after a click. Saving used up that click,
+        // so ask for a fresh one before showing the Open picker.
+        if (ok === 'saved' && !file) {
+            const r = await this.dialog({
+                title: 'Project saved', message: 'Now choose the project you want to open.',
+                buttons: [{ label: 'Cancel', value: null }, { label: 'Choose a file…', value: 'ok', kind: 'primary' }]
+            });
+            if (r.action !== 'ok') return;
+        }
+        let handle = null, text = null, name = '';
+        try {
+            if (file) { text = await file.text(); name = file.name; }
+            else if (window.showOpenFilePicker) {
+                try {
+                    [handle] = await window.showOpenFilePicker({ types: [OPEN_TYPE], multiple: false });
+                    const f = await handle.getFile();
+                    text = await f.text();
+                    name = f.name;
+                } catch (e) {
+                    if (e && e.name === 'AbortError') return;
+                    handle = null;
+                }
+            }
+            if (text === null) {
+                const f = await pickFile(`${FILE_EXT},.storm,.json`);
+                if (!f) return;
+                text = await f.text();
+                name = f.name;
+            }
+        } catch (e) {
+            this.dialog({ title: "Couldn't read that file", message: String((e && e.message) || e) });
+            return;
+        }
+        let data, p;
+        try { data = JSON.parse(text); p = normalizeProject(data); }
+        catch (e) {
+            this.dialog({ title: "Couldn't open that file", message: `“${name}” doesn't look like a CounterPlot project (${FILE_EXT}) file.` });
+            return;
+        }
+        const legacy = isLegacy(data);
+        const oldFile = !legacy && data.format === OLD_FORMAT;     // StoryStormer V3–V6 .storm file
+        const newer = !legacy && Number(data.version) > 3;
+        // Older and newer files are never written over: the next save creates a new .cplot file.
+        const keepHandle = !legacy && !oldFile && !newer;
+        this.replaceProject(p, {
+            fileHandle: keepHandle ? handle : null, fileName: keepHandle ? name : '',
+            dirty: !keepHandle, legacy, undoLabel: `Opened “${name}”`
+        });
+        if (legacy || oldFile) {
+            this.dialog({
+                title: 'Project upgraded to CounterPlot',
+                message: `“${name}” was made with ${legacy ? 'StoryStormer V2' : 'an earlier version of the app, when it was called StoryStormer'} and has been upgraded.\n\nWhen you save, it will be saved as a new CounterPlot file (ending ${FILE_EXT}), so your original file stays untouched.${legacy ? ' Note that StoryStormer V2 can’t open CounterPlot files.' : ''}`
+            });
+        } else if (newer) {
+            this.dialog({
+                title: 'Made with a newer version',
+                message: `“${name}” was saved by a newer version of CounterPlot. It has opened, but anything this version doesn’t understand may be left out, so please save it under a new name.`
+            });
+        }
+    }
+
+    async exportDialog() {
+        const P = this.project;
+        if (this.isEmpty()) { this.toast('There is nothing to export yet.'); return; }
+        const checks = [];
+        const section = (title, items) => {
+            if (!items.length) return null;
+            return h('div', { class: 'ex-section' }, h('h3', { text: title }), items.map((it) => {
+                const cb = h('input', { type: 'checkbox', checked: !!it.checked });
+                checks.push({ cb, it });
+                return h('label', { class: 'ex-item' }, cb,
+                    it.dot ? h('span', { class: 'dot', style: { background: it.dot } }) : null,
+                    h('span', { class: 'grow', text: it.label }),
+                    h('span', { class: 'menu-meta', text: it.meta || '' }));
+            }));
+        };
+        const curM = this.mode === 'merge' ? this.currentMerge() : null;
+        const curS = this.mode === 'write' && this.ui.panel === 'storyline' ? this.currentStoryline() : null;
+        const hdrFull = h('input', { type: 'radio', name: 'exhdr', checked: true });
+        const hdrName = h('input', { type: 'radio', name: 'exhdr' });
+        const hdrNone = h('input', { type: 'radio', name: 'exhdr' });
+        const fmtTxt = h('input', { type: 'radio', name: 'exfmt' });
+        const fmtDoc = h('input', { type: 'radio', name: 'exfmt', checked: true });   // Word is the default format
+        // "Export all storylines": one tick selects every storyline, each exported with its scenes in storyline order
+        const slChecks = () => checks.filter((c) => c.it.kind === 'storyline');
+        const allCb = h('input', { type: 'checkbox' });
+        const syncAll = () => {
+            const n = slChecks().filter((c) => c.cb.checked).length, t = slChecks().length;
+            allCb.checked = t > 0 && n === t;
+            allCb.indeterminate = n > 0 && n < t;
+        };
+        allCb.addEventListener('change', () => { slChecks().forEach((c) => { c.cb.checked = allCb.checked; }); syncAll(); });
+        const allStorylines = P.storylines.length > 1
+            ? h('div', { class: 'ex-section ex-all' }, h('label', { class: 'ex-item ex-all-row', title: 'Every storyline, one after the other, each with its scenes in storyline order' }, allCb,
+                h('span', { class: 'grow', text: 'Export all storylines' }),
+                h('span', { class: 'menu-meta', text: plural(P.storylines.length, 'storyline') })))
+            : null;
+        const body = h('div', null,
+            section('Merges', P.merges.map((m) => ({ kind: 'merge', obj: m, label: m.name, meta: plural(m.blocks.length, 'block'), checked: m === curM }))),
+            section('Storylines', P.storylines.map((s) => ({ kind: 'storyline', obj: s, label: s.name, dot: s.color, meta: plural(s.scenes.length, 'scene'), checked: s === curS }))),
+            allStorylines,
+            section('Characters', P.characters.length ? [{ kind: 'characters', label: 'All character profiles', meta: plural(P.characters.length, 'character') }] : []),
+            h('div', { class: 'ex-options' },
+                h('div', { class: 'ex-format' }, h('span', { class: 'field-label', text: 'Scene headers:' }),
+                    h('label', { class: 'ex-item', title: 'STORYLINE / SCENE / CHARACTERS / LOCATION lines' }, hdrFull, h('span', { text: 'Full header' })),
+                    h('label', { class: 'ex-item' }, hdrName, h('span', { text: 'Scene name only' })),
+                    h('label', { class: 'ex-item' }, hdrNone, h('span', { text: 'None' }))),
+                h('div', { class: 'ex-format' }, h('span', { class: 'field-label', text: 'Format:' }),
+                    h('label', { class: 'ex-item' }, fmtTxt, h('span', { text: 'Plain text (.txt)' })),
+                    h('label', { class: 'ex-item' }, fmtDoc, h('span', { text: 'Word document (.docx)' })))));
+        slChecks().forEach((c) => c.cb.addEventListener('change', syncAll));
+        if (allStorylines) {
+            const slSec = slChecks()[0].cb.closest('.ex-section');
+            slSec.insertBefore(allStorylines.firstChild, slSec.children[1]);
+            allStorylines.remove();
+        }
+        syncAll();
+        const r = await this.dialog({ title: 'Export', message: 'Choose what to export.', body, size: 'wide', buttons: [{ label: 'Cancel', value: null }, { label: 'Export', value: 'ok', kind: 'primary' }] });
+        if (r.action !== 'ok') return;
+        const chosen = checks.filter((c) => c.cb.checked).map((c) => c.it);
+        if (!chosen.length) { this.toast('Nothing was selected, so nothing was exported.'); return; }
+
+        // name = the scene name to show when headers are reduced to "scene name only" (null for notes)
+        const clean = (t, name) => {
+            if (hdrFull.checked) return t.replace(/\s+$/, '');
+            const body = stripHeader(t).replace(/\s+$/, '');
+            return hdrName.checked && name ? `${name.toUpperCase()}\n\n${body}` : body;
+        };
+        const sections = chosen.map((c) => {
+            if (c.kind === 'merge') return { title: c.obj.name, parts: c.obj.blocks.map((b) => clean(this.blockText(b), b.type === 'scene' ? this.blockInfo(b).scName : null)).filter((s) => s.trim()) };
+            if (c.kind === 'storyline') return { title: c.obj.name, parts: c.obj.scenes.map((s) => clean(s.content, s.name)).filter((s) => s.trim()) };
+            return { title: 'Characters', parts: P.characters.map((x) => x.content.replace(/\s+$/, '')).filter((s) => s.trim()) };
+        });
+        const base = cleanFileName(P.title) || 'CounterPlot';
+        const allSl = P.storylines.length > 1 && chosen.length === P.storylines.length && chosen.every((c) => c.kind === 'storyline');
+        const what = allSl ? 'All storylines' : chosen.length === 1 ? cleanFileName(chosen[0].obj ? chosen[0].obj.name : 'Characters') : 'Export';
+        const fileBase = what && what !== base ? `${base} - ${what}` : base;
+
+        if (fmtDoc.checked) {
+            const font = this.prefs.font.split(',')[0].replace(/['"]/g, '').trim() || 'Georgia';
+            downloadBlob(buildDocx({ title: P.title, sections, font }), fileBase + '.docx');
+        } else {
+            const txt = sections.map((s) => `${s.title.toUpperCase()}\n${'='.repeat(Math.min(Math.max(s.title.length, 3), 60))}\n\n${s.parts.join('\n\n\n')}`).join('\n\n\n\n');
+            downloadBlob(new Blob(['﻿' + txt + '\n'], { type: 'text/plain;charset=utf-8' }), fileBase + '.txt');
+        }
+        this.toast('Export downloaded.', { timeout: 2500 });
+    }
+
+    showHelp() {
+        const sec = (title, ...lines) => [h('h3', { text: title }), ...lines];
+        const kbd = (k) => h('kbd', { text: k });
+        const body = h('div', { class: 'help' },
+            sec('Storylines & scenes',
+                h('p', { text: 'Create storylines from the menu at the top of the right-hand panel (each gets its own colour). Add scenes with “New scene”. Click a scene to edit it, double-click to rename it, and drag to reorder.' })),
+            sec('Twin scenes',
+                h('p', { text: 'When one scene moves two or three storylines forward at once, make it a twin (or triplet) scene: hover the scene in the list and click the link icon, then tick the other storylines it serves. It is one scene, shown in each of those storylines — edit it anywhere and it changes everywhere. In a merge it is a single block; Shuffle shows its card with a stripe in each storyline’s colour, and Side-by-Side shows it on the same row in each storyline’s lane. Removing it from one storyline leaves it in the others.' })),
+            sec('Characters',
+                h('p', { text: 'Switch the right-hand panel to “Characters” to keep a profile for each character.' })),
+            sec('Merging storylines',
+                h('ul', null,
+                    h('li', { text: 'Click MERGE STORYLINES, then create a merge (an episode, or a screenplay outline) from the left-hand panel.' }),
+                    h('li', { text: 'Drag scenes from either side panel into the merge, in any order. Double-clicking a scene adds it at the end.' }),
+                    h('li', { text: 'Each scene becomes a block you can edit, move (drag the ⋮⋮ grip or use the arrows) or remove. Add notes or act breaks with a text block. To drop a scene into the middle of another, first split that block at the cursor (Ctrl+Enter).' }),
+                    h('li', { text: 'A scene is always the same scene everywhere: edit it in normal view, Merge, Side-by-Side or Shuffle, and the change shows up in every view and every merge that uses it.' }),
+                    h('li', { text: '“Read through” shows the merge as one continuous document, and “Print / PDF” prints it.' }))),
+            sec('Side-by-Side',
+                h('p', { text: 'Shows a merge as one lane per storyline, with every scene on its own row in episode order — so you can see at a glance where a storyline goes quiet or dominates. Drag a scene up or down to move it in the episode (the storyline’s own scene order updates to match), drag a lane heading to move the lane, and double-click a scene to open it.' })),
+            sec('Shuffle',
+                h('p', { text: 'An index-card view for re-ordering a storyline’s scenes or a merge’s blocks. Double-click a card to edit it.' })),
+            sec('Saving',
+                h('p', { text: 'Everything is autosaved in this browser as you work — but browsers can lose that, so save to a file regularly. The orange dot on SAVE means there are unsaved changes.' }),
+                h('p', null, kbd('Ctrl'), ' + ', kbd('S'), ' save   ·   ', kbd('Ctrl'), ' + ', kbd('Shift'), ' + ', kbd('S'), ' save as   ·   ', kbd('Ctrl'), ' + ', kbd('O'), ' open. You can also drop a .cplot file onto the window to open it. Older StoryStormer .storm files open too, and are saved as .cplot from then on.')),
+            sec('Undo',
+                h('p', { text: 'Deleting a storyline, scene, character, merge or block shows an Undo button for a few seconds. Inside any text, Ctrl+Z works as usual.' })));
+        this.dialog({ title: 'How CounterPlot works', body, size: 'wide', buttons: [{ label: 'Got it', value: 'ok', kind: 'primary' }] });
+    }
+}
+
+const app = new CounterPlot();
+</script>
+</body>
+</html>
