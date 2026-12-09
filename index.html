@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Long Tail Works</title>
-<meta name="claude:search" content="Draft website for Long Tail Works, a small software studio, featuring its first product Counterplot, a free browser-based writing tool for weaving several storylines into one narrative. Visitors read what it does, open it in the browser or download it, and can leave a tip of any amount by card or PayPal. Dark slate hero with coloured storyline lanes, white sections below.">
+<meta name="claude:search" content="Draft website for Long Tail Works, a small software studio, featuring its first product CounterPlot, a free browser-based writing tool for weaving several storylines into one narrative. Visitors read what it does, open it in the browser or download it, and can leave a tip of any amount by card or PayPal. Dark slate hero with the CounterPlot wordmark, white sections below.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Courier+Prime&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion, a calm product site for working writers
-   IDEA the app's own Side-by-Side board: storyline lanes with scene cards, one twin scene spanning lanes
-   PICTURE three coloured lanes of scene cards that braid into one episode strip
-   COLOUR slate ground #2a303a from the app's top bar, white body, Counterplot cyan #00d6d6, storyline coral, amber, violet
+   IDEA the app's own top bar: its crossing-plotlines mark and two-tone wordmark lead the page
+   PICTURE the CounterPlot wordmark large; screenshots of the views follow later
+   COLOUR slate ground #2a303a from the app's top bar, white body, CounterPlot cyan #00d6d6, storyline coral, amber, violet
    TYPE Figtree 800 for headings and text, Courier Prime for scene cards (screenplay lettering)
-   LAYOUT laptop: title and actions top, board full width beneath; phone: title, board, actions */
+   LAYOUT laptop: wordmark and copy left, actions and free note right; phone: stacked
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#15191f);--ink:light-dark(#1d2430,#e8ecf0);--ink2:light-dark(#4a5565,#aab3c0);--line:light-dark(#d4dae1,#2f3742);--panel:light-dark(#f5f7f9,#1d232b);--slate:#2a303a;--slate2:#414a5a;--cy:#00d6d6;--cy7:light-dark(#007f80,#00d6d6);--a:#00d6d6;--b:#ff7a59;--c:#f4b740;--d:#a78bfa}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -29,8 +29,16 @@ nav .brand{font-weight:800;font-size:18px;color:#fff;text-decoration:none;margin
 nav a.l{color:#d6dbe2;text-decoration:none;font-size:15px}
 nav a.l:hover,nav a.l:focus-visible{color:var(--cy)}
 .hero{background:var(--slate);color:#fff;padding-top:clamp(20px,3vw,40px)}
-.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:16ch}
-.hero p.lead{font-size:18px;color:#d6dbe2;max-width:58ch;margin:0 0 22px}
+.mark{display:flex;align-items:center;gap:.28em;margin:0 0 22px;font:700 clamp(48px,7vw,80px)/1 'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;letter-spacing:.01em;color:#fff}
+.mark svg{width:.95em;height:.95em;flex:none}
+.mark b{color:var(--cy);font-weight:700}
+.hero p.not{font-size:clamp(21px,2.4vw,26px);line-height:1.3;font-weight:600;color:#fff;max-width:34ch;margin:0 0 18px;text-wrap:balance}
+.hero p.lead{font-size:18px;color:#d6dbe2;max-width:58ch;margin:0 0 12px}
+.hero p.strong{color:#fff;font-weight:600;margin-bottom:0}
+.side{align-self:end}
+.hero p.free{font-size:17px;color:#fff;margin:18px 0 6px}
+.hero p.why{font-size:16px;color:#d6dbe2;margin:0}
+.hero p.free a{color:var(--cy)}
 .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end}
 .acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:8px;font:600 16px Figtree,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer}
@@ -40,20 +48,6 @@ nav a.l:hover,nav a.l:focus-visible{color:var(--cy)}
 .btn.s:hover{border-color:#fff}
 .btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .note{font-size:14px;color:#aab3c0;margin:10px 0 0}
-.board{margin-top:34px;background:#232831;border-radius:12px 12px 0 0;padding:16px;overflow-x:auto}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(170px,1fr));gap:12px;min-width:560px}
-.lane h3{margin:0 0 10px;font-size:14px;font-weight:600;color:#d6dbe2;display:flex;gap:8px;align-items:center}
-.dot{width:12px;height:12px;border-radius:50%;flex:none}
-.card{font:14px/1.4 'Courier Prime','Courier New',monospace;background:#f8f9fb;color:#1d2430;border-radius:6px;padding:9px 11px;border-left:5px solid;min-height:62px;box-shadow:0 1px 2px rgba(0,0,0,.3)}
-.card b{display:block;font:600 12px Figtree,sans-serif;color:#7d8796;margin-bottom:2px}
-.cell{min-height:62px}
-.twin{grid-column:1 / span 2;border-left:0;background:linear-gradient(90deg,color-mix(in srgb,var(--a) 22%,#f8f9fb) 0 50%,color-mix(in srgb,var(--b) 22%,#f8f9fb) 50%);position:relative}
-.twin i{font:600 12px Figtree,sans-serif;font-style:normal;position:absolute;right:10px;top:8px;background:var(--slate);color:#fff;border-radius:4px;padding:1px 7px}
-.merge{display:flex;gap:6px;margin-top:14px;align-items:center;flex-wrap:wrap}
-.merge span{font:600 13px Figtree,sans-serif;color:#d6dbe2;margin-right:6px}
-.merge u{text-decoration:none;height:14px;border-radius:3px;flex:1 1 28px;max-width:70px}
-@media(prefers-reduced-motion:no-preference){.merge u{animation:in .5s both}}
-@keyframes in{from{opacity:0;transform:translateY(6px)}}
 h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
 .feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 36px}
 .feat h3{margin:0 0 6px;font-size:19px;display:flex;gap:10px;align-items:center}
@@ -96,38 +90,38 @@ footer a{color:var(--cy)}
 <body>
 <nav><div class="wrap">
   <a class="brand" href="#top"><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><rect x="0" y="2" width="4" height="16" rx="1" fill="#00d6d6"/><rect x="6" y="7" width="4" height="11" rx="1" fill="#00d6d6" opacity=".8"/><rect x="12" y="11" width="4" height="7" rx="1" fill="#00d6d6" opacity=".6"/><rect x="18" y="13" width="4" height="5" rx="1" fill="#00d6d6" opacity=".45"/><rect x="24" y="15" width="2" height="3" rx="1" fill="#00d6d6" opacity=".3"/></svg>Long Tail Works</a>
-  <a class="l" href="#counterplot">Counterplot</a>
+  <a class="l" href="#counterplot">CounterPlot</a>
   <a class="l" href="#how">How it works</a>
   <a class="l" href="#tip">Tip jar</a>
   <a class="l" href="#studio">The studio</a>
 </div></nav>
 
-<header class="hero band" id="top" style="padding-bottom:0">
+<header class="hero band" id="top">
  <div class="wrap">
   <div class="top">
    <div>
-    <h1>Weave every storyline into one episode.</h1>
-    <p class="lead">Counterplot is a free writing tool for TV drama, daily drama and screenplays with sub-plots. Build each storyline on its own, then merge the scenes into episodes and see them side by side.</p>
+    <h1 class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 9.5C13 9.5 19 22.5 28 22.5" fill="none" stroke="#e9eef3" stroke-width="2.6" stroke-linecap="round"/><path d="M4 22.5C13 22.5 19 9.5 28 9.5" fill="none" stroke="#00d6d6" stroke-width="2.6" stroke-linecap="round"/><circle cx="4" cy="9.5" r="2.4" fill="#e9eef3"/><circle cx="4" cy="22.5" r="2.4" fill="#00d6d6"/></svg><span>Counter<b>Plot</b></span></h1>
+    <p class="not">CounterPlot is not an AI-enabled platform to augment your creativity.</p>
+    <p class="lead">It&rsquo;s a platform for organising the beats/scenes of multiple storylines, and pulling them together into an outline.</p>
+    <p class="lead">What goes into those beats/scenes is your business. Organising them efficiently and with minimal hassle is what this platform is for.</p>
+    <p class="lead strong">That&rsquo;s it. Nothing more, nothing less.</p>
    </div>
-   <div>
+   <div class="side">
     <div class="acts">
-     <a class="btn p" href="counterplot/CounterPlot.html">Open Counterplot</a>
+     <a class="btn p" href="counterplot/CounterPlot.html">Open CounterPlot</a>
      <a class="btn s" href="counterplot/CounterPlot.html" download>Download (190 KB)</a>
     </div>
     <p class="note">One HTML file. Nothing to install. Runs in Chrome or Edge, and works offline once downloaded.</p>
+    <p class="free">And it&rsquo;s free. (You can <a href="#tip">tip me</a> if you think I deserve it.)</p>
+    <p class="why"><b>Why is it free?</b> After 40 years of writing it&rsquo;s my gift to my fellow writers.</p>
    </div>
-  </div>
-
-  <div class="board" role="img" aria-label="Example board: three storylines of scene cards, with one twin scene shared by two storylines, merged into an episode strip">
-   <div class="grid" id="lanes"></div>
-   <div class="merge" id="merge"><span>Episode 4</span></div>
   </div>
  </div>
 </header>
 
 <section class="band" id="counterplot">
  <div class="wrap">
-  <h2>What Counterplot does</h2>
+  <h2>What CounterPlot does</h2>
   <div class="feat" id="feat"></div>
  </div>
 </section>
@@ -147,7 +141,6 @@ footer a{color:var(--cy)}
    <ul class="facts">
     <li>Projects save as <code>.cplot</code> files on your own computer. Nothing is uploaded anywhere.</li>
     <li>Work also autosaves in your browser, but save to a file regularly.</li>
-    <li>Old StoryStormer <code>.storm</code> files open too.</li>
     <li>The <b>?</b> button in the app explains every feature.</li>
     <li>Current version: v10.</li>
    </ul>
@@ -159,7 +152,7 @@ footer a{color:var(--cy)}
  <div class="wrap two">
   <div>
    <h2>Free to use and keep. Tips welcome.</h2>
-   <p>Counterplot costs nothing, and the copy you download is yours. If it helps your writing and you want to keep it improving, leave a tip of any amount, once. There is no account, no subscription and no nagging inside the app.</p>
+   <p>CounterPlot costs nothing, and the copy you download is yours. If it helps your writing and you want to keep it improving, leave a tip of any amount, once. There is no account, no subscription and no nagging inside the app.</p>
   </div>
   <div class="tip">
    <h3>Leave a tip</h3>
@@ -177,12 +170,12 @@ footer a{color:var(--cy)}
  <div class="wrap two">
   <div>
    <h2>About Long Tail Works</h2>
-   <p>Long Tail Works makes small, useful tools and keeps them available for the long run. Each one does a single job well. Counterplot is the first.</p>
-   <p>Counterplot was designed by the writer Deon Opperman and tested with working writers before release.</p>
+   <p>Long Tail Works makes small, useful tools and keeps them available for the long run. Each one does a single job well. CounterPlot is the first.</p>
+   <p>CounterPlot was designed by the writer Deon Opperman and tested with working writers before release.</p>
   </div>
   <div>
    <div class="tail" id="tailbars" aria-hidden="true"></div>
-   <p class="cap">Counterplot is tool one. More will follow.</p>
+   <p class="cap">CounterPlot is tool one. More will follow.</p>
   </div>
  </div>
 </section>
@@ -196,22 +189,6 @@ footer a{color:var(--cy)}
 
 <script>
 {
-const C={a:'#00d6d6',b:'#ff7a59',c:'#f4b740'};
-const lanes=[
- {n:'A-plot: The farm sale',k:'a',s:[['1','Thandi finds the bank letter in the kitchen drawer.'],null,['9','Auction notice goes up at the co-op.']]},
- {n:'B-plot: Pieter returns',k:'b',s:[['2','Pieter steps off the bus, unannounced.'],null,['10','Pieter and Ma argue in the dark yard.']]},
- {n:'C-plot: The election',k:'c',s:[['3','Ward meeting turns to shouting.'],['6','Ballot boxes go missing overnight.'],['11','Recount called at dawn.']]}
-];
-const twin=['5','Pieter offers to buy the farm himself. Thandi refuses.'];
-let h='';
-lanes.forEach(l=>{h+=`<div class="lane"><h3><span class="dot" style="background:${C[l.k]}"></span>${l.n}</h3></div>`});
-const card=(s,k)=>s?`<div class="card" style="border-color:${C[k]}"><b>Scene ${s[0]}</b>${s[1]}</div>`:'<div class="cell"></div>';
-h+=card(lanes[0].s[0],'a')+card(lanes[1].s[0],'b')+card(lanes[2].s[0],'c');
-h+=`<div class="card twin"><b>Scene ${twin[0]} &middot; twin scene</b>${twin[1]}<i>A + B</i></div>`+card(lanes[2].s[1],'c');
-h+=card(lanes[0].s[2],'a')+card(lanes[1].s[2],'b')+card(lanes[2].s[2],'c');
-document.getElementById('lanes').innerHTML=h;
-const order=['a','b','c','a','c','b','a','c','b','a','c'];
-document.getElementById('merge').innerHTML+=order.map((k,i)=>`<u style="background:${C[k]};animation-delay:${i*60}ms"></u>`).join('');
 
 const feat=[
  ['#00d6d6','Storylines and scenes','Develop each storyline as its own ordered list of scenes, each in its own colour.'],
