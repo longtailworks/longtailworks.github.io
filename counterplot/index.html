@@ -207,6 +207,9 @@ amEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
 draw();
 
 document.getElementById('yr').textContent=new Date().getFullYear();
+const why=document.querySelector('.why'),sig=document.querySelector('.sig'),qt=document.querySelector('.quote');
+const placeSig=()=>{const r=document.createRange();r.selectNodeContents(why);const rs=r.getClientRects();if(!rs.length)return;sig.style.width=Math.ceil(rs[rs.length-1].right-qt.getBoundingClientRect().left)+'px';};
+const sigObs=new ResizeObserver(placeSig);sigObs.observe(qt);if(document.fonts)document.fonts.ready.then(placeSig);
 }
 </script>
 </body>
