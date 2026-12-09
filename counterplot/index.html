@@ -56,7 +56,7 @@ h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.02em;margin
 .feat h3{margin:0 0 6px;font-size:19px;display:flex;gap:10px;align-items:center}
 .feat p{margin:0;color:var(--ink2)}
 .feat .sw{width:14px;height:14px;border-radius:3px;flex:none}
-.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:18px;max-width:760px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 36px}
 .steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
 .steps li::before{counter-increment:s;content:counter(s);width:44px;height:44px;border-radius:50%;background:var(--cy);color:#082a2a;font-weight:800;display:grid;place-items:center;font-size:18px}
 .steps b{display:block;font-size:18px}
@@ -75,14 +75,12 @@ h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.02em;margin
 .soon{margin:16px 0 0;padding:12px 14px;border-radius:8px;background:var(--panel);font-weight:600}
 .btn[hidden],.amts[hidden]{display:none}
 .tip small{display:block;margin-top:10px;color:var(--ink2);font-size:14px}
-ul.facts{padding-left:20px;margin:0;color:var(--ink2)}
-ul.facts li{margin-bottom:8px}
 footer{background:var(--slate);color:#d6dbe2;font-size:15px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
 footer a{color:var(--cy)}
 .draft{background:#f4b740;color:#1d2430;text-align:center;font-size:14px;padding:6px 16px}
 @media(max-width:900px){.feat{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:720px){.top,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.top,.two,.steps{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.feat,.saves{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -110,16 +108,14 @@ footer a{color:var(--cy)}
  </div>
 </header>
 
-<section class="band save" id="saving">
+<section class="band alt" id="how">
  <div class="wrap">
-  <h2>How your work is saved</h2>
-  <p class="savelead">CounterPlot runs entirely in your browser. There is no server and no account, and nothing you write is ever uploaded. That also means keeping your work safe is in your hands.</p>
-  <div class="saves">
-   <div><h3>1. Autosave, as you work</h3><p>Every change is saved inside your browser. Close the tab, come back later in the same browser on the same computer, and your project is still there.</p></div>
-   <div><h3>2. But autosave is only a safety net</h3><p>Clearing your browser&rsquo;s history or site data wipes it, and it does not follow you to another browser or computer.</p></div>
-   <div><h3>3. So click SAVE, regularly</h3><p>SAVE keeps your project as a <code>.cplot</code> file on your computer; OPEN loads it back. An orange dot on SAVE means you have unsaved changes.</p></div>
-  </div>
-  <p class="savenote">Saving works the same whether you try it out here or download it. The downloaded copy also runs without an internet connection.</p>
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><div><b>Build your storylines</b><span>Give each plot, sub-plot or character arc its own lane and its own colour, and write its scenes in order.</span></div></li>
+    <li><div><b>Link twin scenes</b><span>When one scene moves two or three storylines at once, link it. It stays one scene: edit it anywhere and it changes everywhere.</span></div></li>
+    <li><div><b>Merge into episodes</b><span>Drag scenes from any storyline into a merge, re-time them in Side-by-Side, then export to Word or print.</span></div></li>
+  </ol>
  </div>
 </section>
 
@@ -130,23 +126,16 @@ footer a{color:var(--cy)}
  </div>
 </section>
 
-<section class="band alt" id="how">
- <div class="wrap two">
-  <div>
-   <h2>How it works</h2>
-   <ol class="steps">
-    <li><div><b>Build your storylines</b><span>Give each plot, sub-plot or character arc its own lane and its own colour, and write its scenes in order.</span></div></li>
-    <li><div><b>Link twin scenes</b><span>When one scene moves two or three storylines at once, link it. It stays one scene: edit it anywhere and it changes everywhere.</span></div></li>
-    <li><div><b>Merge into episodes</b><span>Drag scenes from any storyline into a merge, re-time them in Side-by-Side, then export to Word or print.</span></div></li>
-   </ol>
+<section class="band save" id="saving">
+ <div class="wrap">
+  <h2>How your work is saved</h2>
+  <p class="savelead">CounterPlot runs entirely in your browser. There is no server and no account, and nothing you write is ever uploaded. That also means keeping your work safe is in your hands.</p>
+  <div class="saves">
+   <div><h3>1. Autosave, as you work</h3><p>Every change is saved inside your browser. Close the tab, come back later in the same browser on the same computer, and your project is still there.</p></div>
+   <div><h3>2. But autosave is only a safety net</h3><p>Clearing your browser&rsquo;s history or site data wipes it, and it does not follow you to another browser or computer.</p></div>
+   <div><h3>3. So click SAVE, regularly</h3><p>SAVE keeps your project as a <code>.cplot</code> file on your computer; OPEN loads it back. An orange dot on SAVE means you have unsaved changes.</p></div>
   </div>
-  <div>
-   <h2>The practical bits</h2>
-   <ul class="facts">
-    <li>The <b>?</b> button in the app explains every feature.</li>
-    <li>Current version: v10.</li>
-   </ul>
-  </div>
+  <p class="savenote">Saving works the same whether you try it out here or download it. The downloaded copy also runs without an internet connection.</p>
  </div>
 </section>
 
