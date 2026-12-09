@@ -4,7 +4,7 @@ The website of Long Tail Works, a small studio that makes useful tools and keeps
 
 ## Layout
 
-- `index.html` is the studio site, currently featuring Counterplot.
-- `counterplot/CounterPlot.html` is the released Counterplot app (v10). Its source and history live in the separate Counterplot repository; each release is copied here.
+- There is no home page: each product has its own page in its own folder. `index.html` only forwards visitors to `counterplot/` for now.
+- `counterplot/index.html` is the CounterPlot product page; `counterplot/CounterPlot.html` is the released app (v10). Its source and history live in the separate Counterplot repository; each release is copied here.
 
 Each future product gets its own folder beside `counterplot/`.
