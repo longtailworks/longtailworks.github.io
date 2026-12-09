@@ -27,7 +27,7 @@ a{color:var(--cy7)}
 .hero{background:var(--slate);color:#fff;padding-top:clamp(20px,3vw,40px)}
 .studio{margin:0 0 14px;font-size:15px;font-weight:600;color:#8a94a5}
 .quote{width:fit-content;max-width:58ch}
-.sig{text-align:right;margin:8px 0 0;font-size:17px;font-weight:600}
+.sig{width:fit-content;white-space:nowrap;margin:8px 0 0;font-size:17px;font-weight:600}
 .sig a{color:#fff;text-decoration:none}
 .sig a:hover,.sig a:focus-visible{color:var(--cy);text-decoration:underline}
 .bio{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
@@ -208,7 +208,7 @@ draw();
 
 document.getElementById('yr').textContent=new Date().getFullYear();
 const why=document.querySelector('.why'),sig=document.querySelector('.sig'),qt=document.querySelector('.quote');
-const placeSig=()=>{const r=document.createRange();r.selectNodeContents(why);const rs=r.getClientRects();if(!rs.length)return;sig.style.width=Math.ceil(rs[rs.length-1].right-qt.getBoundingClientRect().left)+'px';};
+const placeSig=()=>{const r=document.createRange();r.selectNodeContents(why);const rs=r.getClientRects();if(!rs.length)return;sig.style.marginLeft=Math.max(0,Math.round(rs[rs.length-1].right-qt.getBoundingClientRect().left-sig.offsetWidth))+'px';};
 const sigObs=new ResizeObserver(placeSig);sigObs.observe(qt);if(document.fonts)document.fonts.ready.then(placeSig);
 }
 </script>
