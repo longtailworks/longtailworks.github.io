@@ -45,6 +45,13 @@ a{color:var(--cy7)}
 .btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .note{font-size:14px;color:#aab3c0;margin:10px 0 0}
 h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
+.save{background:var(--panel);border-bottom:1px solid var(--line)}
+.savelead{font-size:18px;max-width:70ch;margin:0 0 24px}
+.saves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px}
+.saves>div{border-top:4px solid var(--cy);padding-top:12px}
+.saves h3{margin:0 0 6px;font-size:19px}
+.saves p{margin:0;color:var(--ink2)}
+.savenote{margin:22px 0 0;font-weight:600}
 .feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 36px}
 .feat h3{margin:0 0 6px;font-size:19px;display:flex;gap:10px;align-items:center}
 .feat p{margin:0;color:var(--ink2)}
@@ -76,7 +83,7 @@ footer a{color:var(--cy)}
 .draft{background:#f4b740;color:#1d2430;text-align:center;font-size:14px;padding:6px 16px}
 @media(max-width:900px){.feat{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.top,.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.feat{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.feat,.saves{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -103,6 +110,19 @@ footer a{color:var(--cy)}
  </div>
 </header>
 
+<section class="band save" id="saving">
+ <div class="wrap">
+  <h2>How your work is saved</h2>
+  <p class="savelead">CounterPlot runs entirely in your browser. There is no server and no account, and nothing you write is ever uploaded. That also means keeping your work safe is in your hands.</p>
+  <div class="saves">
+   <div><h3>1. Autosave, as you work</h3><p>Every change is saved inside your browser. Close the tab, come back later in the same browser on the same computer, and your project is still there.</p></div>
+   <div><h3>2. But autosave is only a safety net</h3><p>Clearing your browser&rsquo;s history or site data wipes it, and it does not follow you to another browser or computer.</p></div>
+   <div><h3>3. So click SAVE, regularly</h3><p>SAVE keeps your project as a <code>.cplot</code> file on your computer; OPEN loads it back. An orange dot on SAVE means you have unsaved changes.</p></div>
+  </div>
+  <p class="savenote">Saving works the same whether you try it online or download it. The downloaded copy also runs without an internet connection.</p>
+ </div>
+</section>
+
 <section class="band" id="counterplot">
  <div class="wrap">
   <h2>What CounterPlot does</h2>
@@ -123,8 +143,6 @@ footer a{color:var(--cy)}
   <div>
    <h2>The practical bits</h2>
    <ul class="facts">
-    <li>Projects save as <code>.cplot</code> files on your own computer. Nothing is uploaded anywhere.</li>
-    <li>Work also autosaves in your browser, but save to a file regularly.</li>
     <li>The <b>?</b> button in the app explains every feature.</li>
     <li>Current version: v10.</li>
    </ul>
