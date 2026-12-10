@@ -85,7 +85,8 @@ h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.02em;margin
 .btn.s2:hover{border-color:var(--cy7)}
 .soon{margin:16px 0 0;padding:12px 14px;border-radius:8px;background:var(--panel);font-weight:600}
 .btn[hidden],.amts[hidden]{display:none}
-.fx{margin-top:24px;border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:var(--bg);max-width:360px}
+.fx{margin:14px 0 16px;border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--panel)}
+.tip h3 .q{line-height:1.3;display:inline-block;font-size:15px;font-weight:500;color:var(--ink2)}
 .fx h3{margin:0 0 10px;font-size:18px}
 .fxin{display:flex;align-items:center;gap:8px;font:600 18px Figtree,sans-serif}
 .fxin input{width:100%;font:600 18px Figtree,sans-serif;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
@@ -173,15 +174,15 @@ footer .lic{flex-basis:100%;font-size:13px;color:#aab3c0}
   <div>
    <h2>Free to use and keep. Tips welcome.</h2>
    <p>CounterPlot costs nothing, and the copy you download is yours. If it helps your writing and you want to keep it improving, leave a tip of any amount, once. There is no account, no subscription and no nagging inside the app.</p>
+  </div>
+  <div class="tip">
+   <h3>Leave a tip <span class="q">(values quoted in South African Rand)</span></h3>
    <div class="fx" id="fx">
     <h3>What is a rand worth?</h3>
     <label class="fxin">R <input id="fxr" type="number" inputmode="decimal" min="0" step="any" value="100" aria-label="Amount in South African rand"></label>
     <ul id="fxout"><li><b>US dollar</b><span data-c="USD">$ &hellip;</span></li><li><b>Euro</b><span data-c="EUR">&euro; &hellip;</span></li><li><b>British pound</b><span data-c="GBP">&pound; &hellip;</span></li></ul>
     <p class="fxnote" id="fxnote">Loading today&rsquo;s rates&hellip;</p>
    </div>
-  </div>
-  <div class="tip">
-   <h3>Leave a tip</h3>
    <p style="margin:0;color:var(--ink2)">Any amount is welcome. Pay by card from any country.</p>
    <div class="amts" id="amts"></div>
    <a class="btn p" id="tipgo" href="https://pay.yoco.com/long-tail-works?amount=100&amp;reference=Counterplot">Tip R100 by card</a>
