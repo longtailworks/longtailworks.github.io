@@ -45,14 +45,14 @@ a{color:var(--cy7)}
 .hero p.why{font-size:18px;color:#d6dbe2;margin:0}
 .hero p.free a{color:var(--cy)}
 .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end}
-.acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.acts{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:8px;font:600 16px Figtree,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer}
 .btn.p{background:var(--cy);color:#082a2a}
 .btn.p:hover{background:#3ae6e6}
 .btn.s{border-color:#8a94a5;color:#fff;background:transparent}
 .btn.s:hover{border-color:#fff}
 .btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.note{font-size:14px;color:#aab3c0;margin:10px 0 0}
+.note{font-size:16px;line-height:1.5;color:#aab3c0;margin:10px 0 0}
 h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
 .save{background:var(--panel);border-bottom:1px solid var(--line)}
 .savelead{font-size:18px;max-width:70ch;margin:0 0 24px}
@@ -114,9 +114,11 @@ footer a{color:var(--cy)}
    <div class="side">
     <div class="acts">
      <a class="btn p" href="CounterPlot.html" target="_blank" rel="noopener">Try it out without downloading</a>
-     <a class="btn s" href="CounterPlot.html" download>Download (190 KB)</a>
+     <div class="dl">
+      <a class="btn s" href="CounterPlot.html" download>Download (190 KB) - free</a>
+      <p class="note">One HTML file.<br>Nothing to install.<br>Runs in your browser.<br>Works offline once downloaded.</p>
+     </div>
     </div>
-    <p class="note">One HTML file.<br>Nothing to install.<br>Runs in your browser.<br>Works offline once downloaded.</p>
    </div>
   </div>
  </div>
