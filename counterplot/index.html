@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CounterPlot</title>
+<meta name="claude:search" content="Product page for CounterPlot, a free browser-based writing tool for organising the scenes of multiple storylines and pulling them together into an outline. Visitors read what it does, open it in the browser or download it, and can leave a tip of any amount. Dark slate hero with the CounterPlot wordmark, white sections below.">
+<link rel="icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, a calm product site for working writers
+   IDEA the app's own top bar: its crossing-plotlines mark and two-tone wordmark lead the page
+   PICTURE the CounterPlot wordmark large; screenshots of the views follow later
+   COLOUR slate ground #2a303a from the app's top bar, white body, CounterPlot cyan #00d6d6, storyline coral, amber, violet
+   TYPE Figtree 800 for headings and text, Courier Prime for scene cards (screenplay lettering)
+   LAYOUT laptop: wordmark and copy left, actions and free note right; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15191f);--ink:light-dark(#1d2430,#e8ecf0);--ink2:light-dark(#4a5565,#aab3c0);--line:light-dark(#d4dae1,#2f3742);--panel:light-dark(#f5f7f9,#1d232b);--slate:#2a303a;--slate2:#414a5a;--cy:#00d6d6;--cy7:light-dark(#007f80,#00d6d6);--a:#00d6d6;--b:#ff7a59;--c:#f4b740;--d:#a78bfa}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,'Segoe UI',system-ui,sans-serif;overflow-x:clip}
+a{color:var(--cy7)}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--slate);color:#fff;padding-top:clamp(20px,3vw,40px)}
+.studio{margin:0 0 14px;font-size:15px;font-weight:600;color:#8a94a5}
+.quote{width:fit-content;max-width:58ch}
+.sig{width:fit-content;white-space:nowrap;margin:8px 0 0;font-size:17px;font-weight:600}
+.sig a{color:#fff;text-decoration:none}
+.sig a:hover,.sig a:focus-visible{color:var(--cy);text-decoration:underline}
+.bio{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.bio img{width:120px;height:120px;border-radius:50%;object-fit:cover;flex:none}
+.bio p{margin:0;font-size:18px;max-width:52ch}
+.mark{display:flex;align-items:center;gap:.28em;margin:0 0 22px;font:700 clamp(48px,7vw,80px)/1 'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;letter-spacing:.01em;color:#fff}
+.mark svg{width:.95em;height:.95em;flex:none}
+.mark b{color:var(--cy);font-weight:700}
+.hero p.not{font-size:clamp(21px,2.4vw,26px);line-height:1.3;font-weight:600;color:#fff;max-width:34ch;margin:0 0 18px;text-wrap:balance}
+.hero p.lead{font-size:18px;color:var(--cy);max-width:58ch;margin:0 0 12px;text-wrap:pretty}
+.nw{white-space:nowrap}
+.hero p.strong{color:#fff;font-weight:600;margin-bottom:0}
+.side{align-self:end}
+.hero p.free{font-size:18px;color:#fff;margin:22px 0 8px}
+.hero p.why{font-size:18px;color:#d6dbe2;margin:0}
+.hero p.free a{color:var(--cy)}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.acts{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:8px;font:600 16px Figtree,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer}
+.btn.p{background:var(--cy);color:#082a2a}
+.btn.p:hover{background:#3ae6e6}
+.btn.s{border-color:#8a94a5;color:#fff;background:transparent}
+.btn.s:hover{border-color:#fff}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.note{font-size:16px;line-height:1.5;color:#aab3c0;margin:10px 0 0}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
+.save{background:var(--panel);border-bottom:1px solid var(--line)}
+.savelead{font-size:18px;max-width:70ch;margin:0 0 24px}
+.saves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px}
+.saves>div{border-top:4px solid var(--cy);padding-top:12px}
+.saves h3{margin:0 0 6px;font-size:19px}
+.saves p{margin:0;color:var(--ink2)}
+.saves p.browsers{margin-top:8px;font-size:15px}
+.savenote{margin:22px 0 0;font-weight:600}
+.helpnote{margin:28px 0 0;color:var(--ink2)}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 36px}
+.feat h3{margin:0 0 6px;font-size:19px;display:flex;gap:10px;align-items:center}
+.feat p{margin:0;color:var(--ink2)}
+.feat .sw{width:14px;height:14px;border-radius:3px;flex:none}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 36px}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
+.steps li::before{counter-increment:s;content:counter(s);width:44px;height:44px;border-radius:50%;background:var(--cy);color:#082a2a;font-weight:800;display:grid;place-items:center;font-size:18px}
+.steps b{display:block;font-size:18px}
+.steps span{color:var(--ink2)}
+.alt{background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 56px;align-items:start}
+.tip{border:2px solid var(--cy);border-radius:12px;padding:24px;background:var(--bg)}
+.tip h3{margin:0 0 8px;font-size:22px}
+.amts{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.amts button{min-width:84px;min-height:52px;line-height:1.2;padding:6px 10px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px Figtree,sans-serif;cursor:pointer}
+.amts button[aria-pressed=true]{border-color:var(--cy);background:color-mix(in srgb,var(--cy) 18%,var(--bg))}
+.amts button:focus-visible{outline:3px solid var(--cy7);outline-offset:2px}
+.tip .btn.p,.tip .btn.s2{width:100%;justify-content:center}
+.btn.s2{margin-top:10px;border-color:var(--line);color:var(--ink);background:var(--bg)}
+.btn.s2:hover{border-color:var(--cy7)}
+.soon{margin:16px 0 0;padding:12px 14px;border-radius:8px;background:var(--panel);font-weight:600}
+.btn[hidden],.amts[hidden]{display:none}
+.tip small{display:block;margin-top:10px;color:var(--ink2);font-size:14px}
+footer{background:var(--slate);color:#d6dbe2;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+footer a{color:var(--cy)}
+footer .lic{flex-basis:100%;font-size:13px;color:#aab3c0}
+.draft{background:#f4b740;color:#1d2430;text-align:center;font-size:14px;padding:6px 16px}
+@media(max-width:900px){.feat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.top,.two,.steps{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1200px){.top{grid-template-columns:minmax(0,1fr) auto}}
+@media(max-width:600px){.feat,.saves{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="hero band" id="top">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <p class="studio">Long Tail Works</p>
+    <h1 class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 9.5C13 9.5 19 22.5 28 22.5" fill="none" stroke="#e9eef3" stroke-width="2.6" stroke-linecap="round"/><path d="M4 22.5C13 22.5 19 9.5 28 9.5" fill="none" stroke="#00d6d6" stroke-width="2.6" stroke-linecap="round"/><circle cx="4" cy="9.5" r="2.4" fill="#e9eef3"/><circle cx="4" cy="22.5" r="2.4" fill="#00d6d6"/></svg><span>Counter<b>Plot</b></span></h1>
+    <p class="not">Created by a writer for writers - a <span class="nw">no-frills,</span> <span class="nw">no-bloat</span> platform for managing <i>multiple storyline arcs</i>, and pulling their beats/scenes into an outline.</p>
+    <p class="lead">Not AI-enabled. What goes into those storylines and beats/scenes is your business. Helping you manage and structure them efficiently and with minimal hassle is what this platform is for.</p>
+    <p class="lead strong">That&rsquo;s it. Nothing more, nothing less.</p>
+    <div class="quote">
+    <p class="free">And it&rsquo;s free. (You can <a href="#tip">tip me</a> if you think I deserve it.)</p>
+    <p class="why"><b>Why is it free?</b> After 40 years of writing it&rsquo;s my gift to my fellow writers.</p>
+    <p class="sig"><a href="#about">- Deon Opperman</a></p>
+    </div>
+   </div>
+   <div class="side">
+    <div class="acts">
+     <a class="btn p" href="CounterPlot.html" target="_blank" rel="noopener">Try it out without downloading</a>
+     <div class="dl">
+      <a class="btn s" href="CounterPlot.html" download>Download (220 KB) - free</a>
+      <p class="note">One HTML file.<br>Nothing to install.<br>Runs in your browser.<br>Works offline once downloaded.<br>The copy you download is yours to keep.</p>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band alt" id="how">
+ <div class="wrap">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><div><b>Build your storylines</b><span>Give each plot, sub-plot or character arc its own lane and its own colour, and write its scenes in order.</span></div></li>
+    <li><div><b>Link twin scenes</b><span>When one scene serves two or three storylines at once, link it. It stays one scene: edit it anywhere and it changes everywhere.</span></div></li>
+    <li><div><b>Merge storylines</b><span>Drag and drop beats/scenes from any storyline/arc to build an episode or screenplay outline.</span></div></li>
+  </ol>
+ </div>
+</section>
+
+<section class="band" id="counterplot">
+ <div class="wrap">
+  <h2>What CounterPlot does</h2>
+  <div class="feat" id="feat"></div>
+  <p class="helpnote">The <b>?</b> button in the app explains every feature.</p>
+ </div>
+</section>
+
+<section class="band save" id="saving">
+ <div class="wrap">
+  <h2>How your work is saved</h2>
+  <p class="savelead">CounterPlot runs entirely in your browser. There is no server and no account, and nothing you write is ever uploaded. That also means keeping your work safe is in your hands.</p>
+  <div class="saves">
+   <div><h3>1. Autosaves as you work</h3><p>Every change is saved inside your browser. Close the CounterPlot tab, and open it later in the same browser on the same computer, and your project is still there.</p></div>
+   <div><h3>2. But autosave is only a safety net</h3><p>Clearing your browser&rsquo;s history or site data wipes it, and it does not follow you to another browser or computer.</p></div>
+   <div><h3>3. So click SAVE, regularly</h3><p>SAVE keeps your project as a <code>.cplot</code> file on your computer; OPEN loads it back. An orange dot on SAVE means you have unsaved changes.</p><p class="browsers">In Safari and Firefox, each SAVE downloads a fresh copy to your Downloads folder; in Chrome and Edge it updates the same file.</p></div>
+  </div>
+  <p class="savenote">Saving works the same whether you try it out here or download it. The downloaded copy also runs without an internet connection.</p>
+ </div>
+</section>
+
+<section class="band" id="tip">
+ <div class="wrap two">
+  <div>
+   <h2>Free to use and keep. Tips welcome.</h2>
+   <p>CounterPlot costs nothing, and the copy you download is yours. If it helps your writing and you want to keep it improving, leave a tip of any amount, once. There is no account, no subscription and no nagging inside the app.</p>
+  </div>
+  <div class="tip">
+   <h3>Leave a tip</h3>
+   <p style="margin:0;color:var(--ink2)">Any amount is welcome. Pay by card from any country, or by PayPal.</p>
+   <div class="amts" id="amts"></div>
+   <a class="btn p" id="tipgo" href="https://pay.yoco.com/long-tail-works?amount=100&amp;reference=Counterplot">Tip R100 by card</a>
+   <p class="soon" id="tipsoon">PayPal tips open shortly.</p>
+   <a class="btn s2" id="tippp" href="#tip" hidden>Tip with PayPal</a>
+   <small>Card tips are processed securely by Yoco in South African rand; your bank converts from your own currency, so dollar figures are approximate. Yoco asks for your name and email for the receipt. <b><i>Long Tail Works never sees your card details.</i></b></small>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="about">
+ <div class="wrap bio">
+  <img src="deon-opperman.jpg" alt="Deon Opperman" width="120" height="120">
+  <p><a href="https://esat.sun.ac.za/index.php/Deon_Opperman" target="_blank" rel="noopener">Deon Opperman</a> has spent 40 years writing for television, stage and screen.</p>
+ </div>
+</section>
+
+<footer class="band" style="padding-block:28px">
+ <div class="wrap">
+  <span>CounterPlot by Deon Opperman &middot; &copy; <span id="yr"></span> Long Tail Works</span>
+  <span>Contact address to be added</span>
+  <span class="lic">CounterPlot is licensed under <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank" rel="noopener license">CC BY-NC-ND 4.0</a>: free to use and to share unchanged, with credit. Not for sale, and no modified versions. What you write with it is yours.</span>
+ </div>
+</footer>
+
+<script>
+{
+
+const feat=[
+ ['#00d6d6','Storylines and scenes','Develop each storyline as its own ordered list of scenes, each in its own colour.'],
+ ['#ff7a59','Twin scenes','One scene can serve two or three storylines. Edit it once; it updates everywhere.'],
+ ['#f4b740','Merge','Drag and drop beats/scenes from any storyline/arc to build an episode or screenplay outline.'],
+ ['#a78bfa','Side-by-Side','See a merged outline as one lane per storyline, scene by scene, with drag and drop to reorder scenes.'],
+ ['#00b4b4','Shuffle and characters','Index-card view for reordering, and a profile for every character.'],
+ ['#d64545','Export and print','Export to Word or plain text, or print a merge and save it as a PDF.']
+];
+document.getElementById('feat').innerHTML=feat.map(f=>`<div><h3><span class="sw" style="background:${f[0]}"></span>${f[1]}</h3><p>${f[2]}</p></div>`).join('');
+
+const amts=[[50,3],[100,6],[200,11],[500,28]];let pick=100;
+const Y='https://pay.yoco.com/long-tail-works';
+const amEl=document.getElementById('amts'),go=document.getElementById('tipgo');
+const draw=()=>{amEl.innerHTML=amts.map(([r,d])=>`<button type="button" id="amt${r}" aria-pressed="${r===pick}">R${r}<br><small style="font-weight:400;font-size:13px">about $${d}</small></button>`).join('')+`<button type="button" id="amtany" aria-pressed="${pick===0}">Other</button>`;go.textContent=pick?`Tip R${pick} by card`:'Tip any amount by card';go.href=Y+(pick?`?amount=${pick}&reference=Counterplot`:'?reference=Counterplot');};
+amEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick=b.id==='amtany'?0:+b.id.slice(3);draw();});
+draw();
+
+document.getElementById('yr').textContent=new Date().getFullYear();
+const why=document.querySelector('.why'),sig=document.querySelector('.sig'),qt=document.querySelector('.quote');
+const placeSig=()=>{const r=document.createRange();r.selectNodeContents(why);const rs=r.getClientRects();if(!rs.length)return;sig.style.marginLeft=Math.max(0,Math.round(rs[rs.length-1].right-qt.getBoundingClientRect().left-sig.offsetWidth))+'px';};
+const sigObs=new ResizeObserver(placeSig);sigObs.observe(qt);if(document.fonts)document.fonts.ready.then(placeSig);
+}
+</script>
+</body>
+</html>
