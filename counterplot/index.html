@@ -226,7 +226,7 @@ amEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
 const fxr=document.getElementById('fxr'),fxn=document.getElementById('fxnote'),fsym={USD:'$',EUR:'\u20ac',GBP:'\u00a3'};
 const conv=()=>{const r=parseFloat(fxr.value);document.querySelectorAll('#fxout span').forEach(el=>{const c=el.dataset.c;el.textContent=fsym[c]+' '+(fx&&r>=0?(r*fx[c]).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2}):'\u2026');});};
 fxr.addEventListener('input',conv);
-fetch('https://api.frankfurter.dev/v1/latest?base=ZAR&symbols=USD,EUR,GBP').then(r=>r.json()).then(j=>{fx=j.rates;fxn.textContent=`Your bank adds its own conversion fee, so the final amount may be a few percent higher.`;conv();draw();}).catch(()=>{fxn.textContent='Live rates are unavailable right now. Please try again later.';});
+fetch('https://api.frankfurter.dev/v1/latest?base=ZAR&symbols=USD,EUR,GBP').then(r=>r.json()).then(j=>{fx=j.rates;const d=new Date(j.date+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});fxn.textContent=`Reference rates of the European Central Bank, ${d}. Your bank adds its own conversion fee, so the final amount may be a few percent higher.`;conv();draw();}).catch(()=>{fxn.textContent='Live rates are unavailable right now. Please try again later.';});
 draw();
 
 document.getElementById('yr').textContent=new Date().getFullYear();
