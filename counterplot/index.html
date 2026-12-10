@@ -190,7 +190,7 @@ footer .lic{flex-basis:100%;font-size:13px;color:#aab3c0}
    <p style="margin:0;color:var(--ink2)">Any amount is welcome. Pay by card from any country.</p>
    <div class="amts" id="amts"></div>
    <a class="btn p" id="tipgo" href="https://pay.yoco.com/long-tail-works?amount=100&amp;reference=Counterplot">Tip R100 by card</a>
-   <small>Card tips are processed securely by Yoco in South African rand; your bank converts from your own currency, so dollar figures are approximate. Yoco asks for your name and email for the receipt. <b><i>Long Tail Works never sees your card details.</i></b></small>
+   <small>Card tips are processed securely by Yoco in South African rand; your bank converts from your own currency, so the converted figures are approximate. Yoco asks for your name and email for the receipt. <b><i>Long Tail Works never sees your card details.</i></b></small>
   </div>
  </div>
 </section>
@@ -219,7 +219,7 @@ document.getElementById('feat').innerHTML=feat.map(f=>`<div><h3><span class="sw"
 const amts=[[50,3],[100,6],[200,11],[500,28]];let pick=100,fx=null;
 const Y='https://pay.yoco.com/long-tail-works';
 const amEl=document.getElementById('amts'),go=document.getElementById('tipgo');
-const draw=()=>{amEl.innerHTML=amts.map(([r,d])=>`<button type="button" id="amt${r}" aria-pressed="${r===pick}">R${r}<br><small style="font-weight:400;font-size:13px">about $${fx?Math.max(1,Math.round(r*fx.USD)):d}</small></button>`).join('')+`<button type="button" id="amtany" aria-pressed="${pick===0}">Other</button>`;go.textContent=pick?`Tip R${pick} by card`:'Tip any amount by card';go.href=Y+(pick?`?amount=${pick}&reference=Counterplot`:'?reference=Counterplot');};
+const draw=()=>{amEl.innerHTML=amts.map(([r,d])=>`<button type="button" id="amt${r}" aria-pressed="${r===pick}">R${r}</button>`).join('')+`<button type="button" id="amtany" aria-pressed="${pick===0}">Other</button>`;go.textContent=pick?`Tip R${pick} by card`:'Tip any amount by card';go.href=Y+(pick?`?amount=${pick}&reference=Counterplot`:'?reference=Counterplot');};
 amEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick=b.id==='amtany'?0:+b.id.slice(3);draw();if(pick){fxr.value=pick;conv();}});
 const fxr=document.getElementById('fxr'),fxn=document.getElementById('fxnote'),fsym={USD:'$',EUR:'\u20ac',GBP:'\u00a3'};
 const conv=()=>{const r=parseFloat(fxr.value);document.querySelectorAll('#fxout span').forEach(el=>{const c=el.dataset.c;el.textContent=fsym[c]+' '+(fx&&r>=0?(r*fx[c]).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2}):'\u2026');});};
