@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Compass (test 2)</title>
+<title>Compass (test 3)</title>
 <meta name="theme-color" content="#101418">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -32,6 +32,7 @@ button{font:inherit;font-size:17px;padding:12px 28px;border-radius:99px;border:0
   <div id="msg"></div>
   <button id="go" hidden>Start compass</button>
   <div id="diag" style="font:12px/1.4 monospace;color:#8a949e;text-align:center;white-space:pre"></div>
+  <div id="diag2" style="font:12px/1.4 monospace;color:#e8b84a;text-align:center;white-space:pre">SENSOR API: starting…</div>
 </main>
 <script src="wmm.js"></script>
 <script>
@@ -169,6 +170,19 @@ if (typeof DeviceOrientationEvent === "undefined") {
       .catch(() => $("msg").textContent = "Permission was refused.");
   }, 1500);
 }
+
+// TEST: second, independent heading from Chrome's sensor API (AbsoluteOrientationSensor)
+try {
+  const sen = new AbsoluteOrientationSensor({ frequency: 20 });
+  sen.onreading = () => {
+    const [x, y, z, w] = sen.quaternion;
+    const vx = 2 * (x * y - w * z), vy = 1 - 2 * (x * x + z * z);
+    const h = (Math.atan2(vx, vy) * 180 / Math.PI + 360) % 360;
+    $("diag2").textContent = "SENSOR API -> " + h.toFixed(0) + "\u00b0";
+  };
+  sen.onerror = ev => $("diag2").textContent = "SENSOR API: " + ev.error.name + " " + ev.error.message;
+  sen.start();
+} catch (err) { $("diag2").textContent = "SENSOR API: not available (" + err.name + ")"; }
 
 // keep the screen on while open, where supported
 if (navigator.wakeLock) { const lock = () => navigator.wakeLock.request("screen").catch(() => {}); lock(); document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && lock()); }
