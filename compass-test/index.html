@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Compass (test)</title>
+<title>Compass (test 2)</title>
 <meta name="theme-color" content="#101418">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -31,6 +31,7 @@ button{font:inherit;font-size:17px;padding:12px 28px;border-radius:99px;border:0
   <button id="mode" class="chip">Finding location…</button>
   <div id="msg"></div>
   <button id="go" hidden>Start compass</button>
+  <div id="diag" style="font:12px/1.4 monospace;color:#8a949e;text-align:center;white-space:pre"></div>
 </main>
 <script src="wmm.js"></script>
 <script>
@@ -109,6 +110,7 @@ function onAbs(e) {
   if (heading === null) return;
   if (!got) { got = true; $("msg").textContent = "If the reading seems off, move the phone in a figure-of-eight a few times to calibrate. Keep it away from magnets and metal."; }
   update(heading + screenAngle());
+  $("diag").textContent = "TEST " + e.type + " abs=" + e.absolute + (typeof e.webkitCompassHeading === "number" ? " webkit=" + e.webkitCompassHeading.toFixed(0) : "") + "\na=" + (e.alpha||0).toFixed(0) + " b=" + (e.beta||0).toFixed(0) + " g=" + (e.gamma||0).toFixed(0) + " screen=" + screenAngle() + " -> " + ((heading%360+360)%360).toFixed(0) + "°";
 }
 
 // The needle always shows magnetic north, like a real compass. The location is used only
